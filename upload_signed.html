@@ -1,0 +1,69 @@
+{% extends "crm/base.html" %}
+
+{% block title %}Загрузка подписанного договора{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-file-earmark-arrow-up me-2"></i>Загрузка подписанного договора</h4>
+                </div>
+                <div class="card-body">
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Загрузите скан подписанного договора от клиента.
+                    </div>
+                    
+                    <h5>Детали договора</h5>
+                    <table class="table table-bordered">
+                        <tr>
+                            <th width="30%">Номер договора</th>
+                            <td>{{ contract.number }}</td>
+                        </tr>
+                        <tr>
+                            <th>Клиент</th>
+                            <td>{{ contract.client.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Контактное лицо</th>
+                            <td>{{ contract.client.contact_person }}</td>
+                        </tr>
+                        <tr>
+                            <th>Сумма</th>
+                            <td><strong>{{ contract.total_amount|floatformat:2 }} ₽</strong></td>
+                        </tr>
+                    </table>
+                    
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Скан подписанного договора (PDF)</label>
+                            <input type="file" name="signed_scan" class="form-control" accept=".pdf,application/pdf" required>
+                            <div class="form-text">Загрузите PDF файл с подписью и печатью клиента.</div>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            После загрузки статус договора изменится на <strong>"Подписан"</strong>.
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'contract_detail' pk=contract.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle me-1"></i> Загрузить и подтвердить
+                            </button>
+                        </div>
+                    </form>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

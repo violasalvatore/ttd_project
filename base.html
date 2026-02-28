@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Торгово-технический дом «Татнефть» — Универсальный оператор снабжения и сбыта</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    
+    <!-- Стили -->
+    <style>
+        :root {
+            --primary: #0056A4;
+            --primary-dark: #003A73;
+            --primary-light: #E8F2FC;
+            --accent: #FF7A45;
+            --accent-light: #FF9A6C;
+            --secondary: #00A79D;
+            --light: #FFFFFF;
+            --dark: #1A1A1A;
+            --gray-100: #F8F9FA;
+            --gray-200: #E9ECEF;
+            --gray-300: #DEE2E6;
+            --gray-600: #6C757D;
+            --gray-800: #343A40;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-color: var(--light);
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 20px;
+            margin-bottom: 60px;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--primary) 100%);
+            border-radius: 2px;
+        }
+        
+        .section-title.text-center::after {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        /* Навигация */
+        .navbar {
+            padding: 1.2rem 0;
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 86, 164, 0.1);
+            transition: var(--transition);
+        }
+        
+        .navbar.scrolled {
+            padding: 0.8rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .navbar-brand {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--primary) !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .navbar-brand .logo-accent {
+            color: var(--accent);
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            color: var(--dark) !important;
+            padding: 0.5rem 1.2rem !important;
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: var(--transition);
+            transform: translateX(-50%);
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 20px;
+        }
+        
+        .nav-link:hover {
+            color: var(--accent) !important;
+        }
+        
+        /* Кнопки */
+        .btn {
+            font-weight: 600;
+            padding: 0.8rem 2rem;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            border: none;
+            font-family: 'Manrope', sans-serif;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            color: white;
+        }
+        
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: white;
+            border: none;
+        }
+        
+        .btn-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 122, 69, 0.3);
+            color: white;
+        }
+        
+        .btn-outline-primary {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            background: transparent;
+        }
+        
+        .btn-outline-primary:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* Герой-секция с фоновым изображением */
+        .hero-section {
+            padding: 180px 0 120px;
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        
+        /* Фоновое изображение с затемнением */
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                135deg,
+                rgba(0, 86, 164, 0.85) 0%,
+                rgba(0, 58, 115, 0.8) 30%,
+                rgba(0, 0, 0, 0.7) 100%
+            );
+            z-index: 2;
+        }
+        
+        .hero-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            color: white;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .hero-title .gradient-text {
+            background: linear-gradient(90deg, #FFFFFF 0%, var(--accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Карточки */
+        .feature-card {
+            background: var(--light);
+            border-radius: var(--radius-md);
+            padding: 2.5rem 2rem;
+            height: 100%;
+            transition: var(--transition);
+            border: 1px solid var(--gray-200);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: var(--transition);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--primary-light) 0%, transparent 100%);
+            color: var(--primary);
+        }
+        
+        /* Статистика */
+        .stats-section {
+            padding: 100px 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stats-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M0,0L48,8C96,16,192,32,288,48C384,64,480,80,576,80C672,80,768,64,864,48C960,32,1056,16,1152,8L1248,0L1248,100L1152,100C1056,100,960,100,864,100C768,100,672,100,576,100C480,100,384,100,288,100C192,100,96,100,48,100L0,100Z" fill="%23ffffff" opacity="0.1"/></svg>');
+            background-size: 100% 100px;
+            background-position: bottom;
+            background-repeat: no-repeat;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-family: 'Manrope', sans-serif;
+            background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.8) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Процесс работы */
+        .process-step {
+            position: relative;
+            padding-left: 100px;
+            margin-bottom: 3rem;
+        }
+        
+        .step-number {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: 'Manrope', sans-serif;
+        }
+        
+        /* Футер */
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 80px 0 30px;
+            position: relative;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+        }
+        
+        .footer-title {
+            color: white;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .footer-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: var(--accent);
+        }
+        
+        .footer-link {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: var(--transition);
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer-link:hover {
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .social-link:hover {
+            background: var(--accent);
+            transform: translateY(-3px);
+        }
+        
+        /* Анимации */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .animate-delay-1 {
+            animation-delay: 0.2s;
+        }
+        
+        .animate-delay-2 {
+            animation-delay: 0.4s;
+        }
+        
+        .animate-delay-3 {
+            animation-delay: 0.6s;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 992px) {
+            .hero-title {
+                font-size: 2.8rem;
+            }
+            
+            .process-step {
+                padding-left: 0;
+                padding-top: 80px;
+            }
+            
+            .step-number {
+                left: 0;
+                top: 0;
+            }
+            
+            .hero-section {
+                min-height: auto;
+                padding: 150px 0 80px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.2rem;
+            }
+            
+            .hero-section {
+                padding: 120px 0 60px;
+            }
+            
+            .section-title {
+                margin-bottom: 40px;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+        }
+        /* Анимация модального окна */
+.modal-content {
+    transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+}
+
+.modal.fade .modal-dialog {
+    transform: translate(0, -50px);
+    transition: transform 0.3s ease-out;
+}
+
+.modal.show .modal-dialog {
+    transform: translate(0, 0);
+}
+        
+        /* Кастомные стили для улучшения визуала */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hover-lift {
+            transition: var(--transition);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+        }
+        
+        .border-gradient {
+            border: 2px solid transparent;
+            background: linear-gradient(var(--light), var(--light)) padding-box,
+                        linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%) border-box;
+        }
+        
+        .form-control {
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            padding: 0.8rem 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(0, 86, 164, 0.15);
+        }
+        
+        /* Дополнительные эффекты для шапки */
+        .hero-stats {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .hero-stats-item {
+            text-align: center;
+            padding: 0.5rem;
+        }
+        
+        .hero-stats-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+        
+        .hero-stats-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-building"></i>
+                <span>ТТД<span class="logo-accent">Татнефть</span></span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#home">Главная</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">О компании</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#services">Услуги</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#process">Процесс</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#advantages">Преимущества</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Контакты</a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <a class="btn btn-accent" href="#application">
+                            <i class="bi bi-chat-dots me-2"></i>Оставить заявку
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Герой-секция с фоновой картинкой -->
+    <section id="home" class="hero-section">
+        <!-- Фоновое изображение с затемнением -->
+        <div class="hero-bg">
+            <!-- Замените путь на ваш logistics.jpg -->
+            <img src="static/images/logistics.jpg" alt="Логистика и поставки" 
+                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'">
+        </div>
+        
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7 hero-content">
+                    <h1 class="hero-title animate-fade-in-up">
+                        <span class="gradient-text">Ваши товары</span> — 
+                        <br>наш профессиональный подход
+                    </h1>
+                    <p class="hero-subtitle animate-fade-in-up animate-delay-1">
+                        Торгово-технический дом «Татнефть» — единый оператор снабжения и сбыта 
+                        Группы компаний «Татнефть». Мы работаем с любой продукцией в рамках 
+                        заключённых контрактов.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 animate-fade-in-up animate-delay-2">
+                        <a href="#application" class="btn btn-primary">
+                            <i class="bi bi-handshake me-2"></i>Начать сотрудничество
+                        </a>
+                        <a href="#services" class="btn btn-outline-primary border-gradient">
+                            <i class="bi bi-play-circle me-2"></i>Смотреть видео
+                        </a>
+                    </div>
+                    
+                    <!-- Статистика в шапке -->
+                    <div class="row mt-5 animate-fade-in-up animate-delay-3 hero-stats">
+                        <div class="col-4 hero-stats-item">
+                            <div class="hero-stats-number">500+</div>
+                            <div class="hero-stats-label">Компаний-партнёров</div>
+                        </div>
+                        <div class="col-4 hero-stats-item">
+                            <div class="hero-stats-number">20+</div>
+                            <div class="hero-stats-label">Лет на рынке</div>
+                        </div>
+                        <div class="col-4 hero-stats-item">
+                            <div class="hero-stats-number">∞</div>
+                            <div class="hero-stats-label">Типов продукции</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Статистика -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-3 col-6 stat-item">
+                    <div class="stat-number" data-count="500">0</div>
+                    <div class="stat-label">Компаний-партнёров</div>
+                </div>
+                <div class="col-md-3 col-6 stat-item">
+                    <div class="stat-number" data-count="20">0</div>
+                    <div class="stat-label">Лет на рынке</div>
+                </div>
+                <div class="col-md-3 col-6 stat-item">
+                    <div class="stat-number" data-count="100">0</div>
+                    <div class="stat-label">Регионов работы</div>
+                </div>
+                <div class="col-md-3 col-6 stat-item">
+                    <div class="stat-number">∞</div>
+                    <div class="stat-label">Типов продукции</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- О компании -->
+    <section id="about" class="py-6">
+        <div class="container py-5">
+            <div class="row mb-5">
+                <div class="col-lg-6">
+                    <h2 class="section-title">Кто мы и чем занимаемся</h2>
+                    <p class="lead mb-4">
+                        Мы — внешний отдел сбыта и закупок для партнёров. 
+                        У вас есть товар? Мы найдём покупателей. 
+                        Нужны поставки? Мы организуем логистику.
+                    </p>
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-primary-light rounded-circle p-3 me-3">
+                            <i class="bi bi-check-circle text-primary fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">Полный цикл услуг</h5>
+                            <p class="text-muted mb-0">От поиска до документооборота</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary-light rounded-circle p-3 me-3">
+                            <i class="bi bi-shield-check text-primary fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">Юридическая защита</h5>
+                            <p class="text-muted mb-0">Гарантии по всем контрактам</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 mt-5 mt-lg-0">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="bi bi-truck"></i>
+                                </div>
+                                <h4>Универсальные поставки</h4>
+                                <p class="text-muted">Любые товары, любые объёмы, любые регионы</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="bi bi-file-text"></i>
+                                </div>
+                                <h4>Гибкие контракты</h4>
+                                <p class="text-muted">От разовой поставки до годового соглашения</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="bi bi-graph-up"></i>
+                                </div>
+                                <h4>Рост продаж</h4>
+                                <p class="text-muted">Доступ к клиентской базе «Татнефть»</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <i class="bi bi-people"></i>
+                                </div>
+                                <h4>Персональный подход</h4>
+                                <p class="text-muted">Менеджер сопровождает сделку от А до Я</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Процесс работы -->
+    <section id="process" class="py-6 bg-light">
+        <div class="container py-5">
+            <h2 class="section-title text-center">Как начать работать с нами</h2>
+            <p class="text-center text-muted mb-5">Простой и прозрачный процесс — от идеи до поставки</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="process-step">
+                        <div class="step-number">1</div>
+                        <div>
+                            <h4 class="mb-3">Заявка на сотрудничество</h4>
+                            <p class="text-muted mb-0">
+                                Вы оставляете заявку, указывая что хотите продавать/покупать, объёмы и сроки.
+                                Наш специалист связывается с вами в течение 2 часов.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="process-step">
+                        <div class="step-number">2</div>
+                        <div>
+                            <h4 class="mb-3">Разработка условий</h4>
+                            <p class="text-muted mb-0">
+                                Мы анализируем ваш запрос и разрабатываем индивидуальные условия контракта:
+                                цены, логистику, условия оплаты и гарантии.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="process-step">
+                        <div class="step-number">3</div>
+                        <div>
+                            <h4 class="mb-3">Заключение контракта</h4>
+                            <p class="text-muted mb-0">
+                                Подписываем договор — и вы получаете доступ к нашей инфраструктуре
+                                и команде специалистов.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="process-step">
+                        <div class="step-number">4</div>
+                        <div>
+                            <h4 class="mb-3">Исполнение и сопровождение</h4>
+                            <p class="text-muted mb-0">
+                                Мы реализуем контракт и сопровождаем вас на всех этапах.
+                                Вы получаете полную отчётность и поддержку 24/7.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-5">
+                        <a href="#application" class="btn btn-primary btn-lg px-5">
+                            <i class="bi bi-send-check me-2"></i>Оставить заявку
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Форма заявки -->
+    <section id="application" class="py-6">
+        <div class="container py-5">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-5 mb-lg-0">
+                    <h2 class="section-title">Готовы к сотрудничеству?</h2>
+                    <p class="lead mb-4">
+                        Оставьте заявку и получите коммерческое предложение
+                        в течение 24 часов
+                    </p>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-primary rounded-circle p-2 me-3">
+                                    <i class="bi bi-clock text-white"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">Быстрый ответ</h6>
+                                    <small class="text-muted">В течение 2 часов</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-primary rounded-circle p-2 me-3">
+                                    <i class="bi bi-shield-check text-white"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">Конфиденциально</h6>
+                                    <small class="text-muted">NDA по запросу</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="bg-white p-5 rounded-3 shadow-lg">
+                        <form id="cooperationForm">
+                            <div class="mb-3">
+                                <label class="form-label">Тип сотрудничества</label>
+                                <div class="btn-group w-100" role="group">
+                                    <input type="radio" class="btn-check" name="cooperationType" id="buy" checked>
+                                    <label class="btn btn-outline-primary" for="buy">Поставки</label>
+                                    
+                                    <input type="radio" class="btn-check" name="cooperationType" id="sell">
+                                    <label class="btn btn-outline-primary" for="sell">Сбыт</label>
+                                    
+                                    <input type="radio" class="btn-check" name="cooperationType" id="both">
+                                    <label class="btn btn-outline-primary" for="both">Оба варианта</label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Ваше имя</label>
+                                <input type="text" class="form-control" placeholder="Иван Иванов" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Название компании</label>
+                                <input type="text" class="form-control" placeholder="ООО 'Ваша компания'">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Телефон</label>
+                                <input type="tel" class="form-control" placeholder="+7 (999) 999-99-99" required>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">Описание продукции</label>
+                                <textarea class="form-control" rows="3" 
+                                          placeholder="Опишите, какую продукцию вы хотите продавать или покупать..."></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary w-100">
+                                Отправить заявку
+                            </button>
+                            
+                            <div class="form-text mt-3 text-center">
+                                Нажимая кнопку, вы соглашаетесь с 
+                                <a href="#" class="text-decoration-none">политикой конфиденциальности</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <h5 class="footer-title">Торгово-технический дом «Татнефть»</h5>
+                    <p class="text-light opacity-75 mb-4">
+                        Единый оператор снабжения и сбыта Группы компаний «Татнефть».
+                        Работаем с любой продукцией в рамках заключённых контрактов.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link">
+                            <i class="bi bi-telegram"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="bi bi-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <h5 class="footer-title">Контакты</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-3">
+                            <i class="bi bi-geo-alt me-2 text-accent"></i>
+                            <span class="opacity-75">Республика Татарстан, г. Альметьевск, ул. Ленина, 145</span>
+                        </li>
+                        <li class="mb-3">
+                            <i class="bi bi-telephone me-2 text-accent"></i>
+                            <a href="tel:+78433555555" class="footer-link">+7 (843) 355-55-55</a>
+                        </li>
+                        <li class="mb-3">
+                            <i class="bi bi-envelope me-2 text-accent"></i>
+                            <a href="mailto:info@ttd.tatneft.ru" class="footer-link">info@ttd.tatneft.ru</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-clock me-2 text-accent"></i>
+                            <span class="opacity-75">Пн-Пт: 9:00-18:00</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-4">
+                    <h5 class="footer-title">Быстрые ссылки</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#services" class="footer-link">Наши услуги</a></li>
+                        <li class="mb-2"><a href="#process" class="footer-link">Процесс работы</a></li>
+                        <li class="mb-2"><a href="#advantages" class="footer-link">Преимущества</a></li>
+                        <li class="mb-2"><a href="#application" class="footer-link">Стать клиентом</a></li>
+                        <li><a href="#contact" class="footer-link">Для поставщиков</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <hr class="my-5 opacity-25">
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0 opacity-75">
+                        &copy; 2024 Торгово-технический дом «Татнефть». Все права защищены.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 opacity-75">
+                        Официальный оператор Группы компаний «Татнефть»
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Скрипты -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Анимация навигации при скролле
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 100) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Анимация чисел статистики
+        function animateCounter(element) {
+            const target = parseInt(element.getAttribute('data-count'));
+            const duration = 2000;
+            const step = target / (duration / 16);
+            let current = 0;
+            
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                    element.textContent = target + '+';
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 16);
+        }
+
+        // Запуск анимации при скролле
+        const statNumbers = document.querySelectorAll('.stat-number');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const element = entry.target;
+                    if (element.getAttribute('data-count')) {
+                        animateCounter(element);
+                    }
+                    observer.unobserve(element);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        statNumbers.forEach(stat => observer.observe(stat));
+
+        // Плавная прокрутка
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Обновление активного пункта меню
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                }
+            });
+        });
+
+        // Обработка формы
+        document.getElementById('cooperationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Здесь будет отправка на сервер
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            
+            submitBtn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Заявка отправлена';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+                
+                // Показ уведомления
+                showNotification('Заявка успешно отправлена! Мы свяжемся с вами в течение 2 часов.', 'success');
+            }, 2000);
+        });
+
+        // Функция показа уведомлений
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed top-0 start-50 translate-middle-x mt-3 shadow`;
+            notification.style.zIndex = '9999';
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Анимация элементов при скролле
+        const animateOnScroll = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fade-in-up');
+                    animateOnScroll.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        // Наблюдение за всеми элементами с анимацией
+        document.querySelectorAll('.feature-card, .process-step, .stat-item').forEach(el => {
+            animateOnScroll.observe(el);
+        });
+
+        // Инициализация активного пункта меню
+        function updateActiveNavLink() {
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let currentSection = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                const sectionHeight = section.clientHeight;
+                if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                    currentSection = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${currentSection}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+        
+        window.addEventListener('scroll', updateActiveNavLink);
+
+        // Параллакс эффект для фонового изображения
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const heroBg = document.querySelector('.hero-bg');
+            if (heroBg) {
+                heroBg.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+
+        // Загрузка фонового изображения
+        document.addEventListener('DOMContentLoaded', function() {
+            const heroImage = document.querySelector('.hero-bg img');
+            if (heroImage) {
+                heroImage.addEventListener('load', function() {
+                    this.style.opacity = '1';
+                    this.style.transition = 'opacity 0.5s ease';
+                });
+                
+                // Если локальное изображение не загрузилось, используем резервное
+                heroImage.addEventListener('error', function() {
+                    console.warn('Локальное изображение не загрузилось, используется резервное');
+                    this.src = 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

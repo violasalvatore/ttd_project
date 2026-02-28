@@ -1,0 +1,669 @@
+<!-- crm/templates/crm/leads/create_with_client.html -->
+{% extends 'crm/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+<style>
+    .client-autocomplete-container {
+        position: relative;
+    }
+    .client-autocomplete-results {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #ddd;
+        border-top: none;
+        max-height: 300px;
+        overflow-y: auto;
+        z-index: 1000;
+        display: none;
+    }
+    .client-autocomplete-item {
+        padding: 10px 15px;
+        cursor: pointer;
+        border-bottom: 1px solid #eee;
+    }
+    .client-autocomplete-item:hover {
+        background-color: #f5f5f5;
+    }
+    .client-autocomplete-item.active {
+        background-color: #e3f2fd;
+    }
+    .client-info-badge {
+        font-size: 0.8em;
+        color: #666;
+        margin-left: 10px;
+    }
+    .client-actions {
+        margin-top: 10px;
+    }
+    .client-details {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 15px;
+        margin-top: 20px;
+        display: none;
+    }
+    .client-details h6 {
+        color: #495057;
+        margin-bottom: 10px;
+    }
+    #clientQuickForm .form-control {
+        margin-bottom: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h3 mb-0">{{ title }}</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Главная</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'lead_list' %}">Заявки</a></li>
+                    <li class="breadcrumb-item active">{{ title }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Основная информация</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="leadForm">
+                        {% csrf_token %}
+                        
+                        <!-- Поле поиска клиента -->
+                        <div class="mb-4">
+                            <label for="client_search" class="form-label">
+                                <strong>Компания покупателя *</strong>
+                                <span class="text-muted">(начните вводить название)</span>
+                            </label>
+                            <div class="input-group client-autocomplete-container">
+                                {{ form.client_search }}
+                                <button class="btn btn-outline-secondary" type="button" id="browseClientsBtn" title="Выбрать из списка">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                                <button class="btn btn-outline-success" type="button" id="createClientBtn" title="Создать нового клиента">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                            {{ form.client_id }}
+                            <div class="form-text">
+                                Выберите существующего клиента или создайте нового. При выборе клиента автоматически заполнятся контактные данные.
+                            </div>
+                            
+                            <!-- Результаты автодополнения -->
+                            <div class="client-autocomplete-results" id="autocompleteResults"></div>
+                        </div>
+                        
+                        <!-- Детали клиента (скрыты по умолчанию) -->
+                        <div class="client-details" id="clientDetails">
+                            <h6>Информация о клиенте:</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <strong>Контактное лицо:</strong>
+                                        <span id="clientContactPerson">—</span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong>Телефон:</strong>
+                                        <span id="clientPhone">—</span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong>Email:</strong>
+                                        <span id="clientEmail">—</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-2">
+                                        <strong>ИНН:</strong>
+                                        <span id="clientInn">—</span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong>Юридический адрес:</strong>
+                                        <span id="clientLegalAddress">—</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Остальные поля формы -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="id_company_name" class="form-label">Название компании в заявке</label>
+                                {{ form.company_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_contact_person" class="form-label">Контактное лицо *</label>
+                                {{ form.contact_person }}
+                                {% if form.contact_person.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.contact_person.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="id_phone" class="form-label">Телефон *</label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.phone.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_email" class="form-label">Email</label>
+                                {{ form.email }}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_product_needed" class="form-label">Требуемая продукция *</label>
+                            {{ form.product_needed }}
+                            {% if form.product_needed.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.product_needed.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="id_quantity" class="form-label">Объем</label>
+                                {{ form.quantity }}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="id_timeframe" class="form-label">Сроки поставки</label>
+                                {{ form.timeframe }}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="id_cooperation_type" class="form-label">Тип сотрудничества *</label>
+                                {{ form.cooperation_type }}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_comments" class="form-label">Комментарии</label>
+                            {{ form.comments }}
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="id_source" class="form-label">Источник заявки</label>
+                                {{ form.source }}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_status" class="form-label">Статус</label>
+                                {{ form.status }}
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'lead_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Сохранить заявку
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Подсказки</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> Как работать с формой:</h6>
+                        <ul class="mb-0">
+                            <li>Начните вводить название компании в поле "Компания покупателя"</li>
+                            <li>Выберите клиента из списка предложений</li>
+                            <li>Используйте кнопку <i class="fas fa-search"></i> для просмотра всех клиентов</li>
+                            <li>Нажмите <i class="fas fa-plus"></i> для быстрого создания нового клиента</li>
+                            <li>При выборе клиента контактные данные заполнятся автоматически</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle"></i> Важно:</h6>
+                        <p class="mb-0">Поля с * являются обязательными для заполнения.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для создания клиента -->
+<div class="modal fade" id="createClientModal" tabindex="-1" aria-labelledby="createClientModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createClientModalLabel">Быстрое создание клиента</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="clientQuickForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="client_name" class="form-label">Название компании *</label>
+                        <input type="text" class="form-control" id="client_name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="client_contact_person" class="form-label">Контактное лицо</label>
+                        <input type="text" class="form-control" id="client_contact_person" name="contact_person">
+                    </div>
+                    <div class="mb-3">
+                        <label for="client_phone" class="form-label">Телефон</label>
+                        <input type="text" class="form-control" id="client_phone" name="phone">
+                    </div>
+                    <div class="mb-3">
+                        <label for="client_email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="client_email" name="email">
+                    </div>
+                    <div class="mb-3">
+                        <label for="client_inn" class="form-label">ИНН</label>
+                        <input type="text" class="form-control" id="client_inn" name="inn">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="saveClientBtn">Сохранить клиента</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для выбора из списка -->
+<div class="modal fade" id="browseClientsModal" tabindex="-1" aria-labelledby="browseClientsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="browseClientsModalLabel">Выбор клиента из списка</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <input type="text" class="form-control" id="clientListSearch" placeholder="Поиск по названию компании...">
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover" id="clientsTable">
+                        <thead>
+                            <tr>
+                                <th>Название компании</th>
+                                <th>Контактное лицо</th>
+                                <th>Телефон</th>
+                                <th>Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsTableBody">
+                            <!-- Данные загружаются через AJAX -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center" id="clientsLoading">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Загрузка...</span>
+                    </div>
+                </div>
+                <div class="text-center" id="clientsEmpty" style="display: none;">
+                    <p class="text-muted">Клиенты не найдены</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Элементы DOM
+    const $clientSearch = $('#id_client_search');
+    const $clientIdField = $('#client_id_field');
+    const $autocompleteResults = $('#autocompleteResults');
+    const $clientDetails = $('#clientDetails');
+    const $createClientModal = $('#createClientModal');
+    const $browseClientsModal = $('#browseClientsModal');
+    const $clientQuickForm = $('#clientQuickForm');
+    
+    // Таймер для задержки поиска
+    let searchTimer;
+    
+    // Функция поиска клиентов
+    function searchClients(query) {
+        if (query.length < 2) {
+            $autocompleteResults.hide().empty();
+            return;
+        }
+        
+        $.ajax({
+            url: '{% url "client_search_ajax" %}',
+            data: { q: query },
+            success: function(response) {
+                if (response.results.length > 0) {
+                    let html = '';
+                    response.results.forEach(function(client) {
+                        html += `
+                            <div class="client-autocomplete-item" 
+                                 data-client-id="${client.id}"
+                                 data-client-name="${client.name}"
+                                 data-client-contact="${client.contact_person}"
+                                 data-client-phone="${client.phone}"
+                                 data-client-email="${client.email}"
+                                 data-client-inn="${client.inn}">
+                                <strong>${client.name}</strong>
+                                ${client.contact_person ? `<span class="client-info-badge">${client.contact_person}</span>` : ''}
+                                ${client.phone ? `<span class="client-info-badge"><i class="fas fa-phone"></i> ${client.phone}</span>` : ''}
+                                ${client.inn ? `<span class="client-info-badge">ИНН: ${client.inn}</span>` : ''}
+                            </div>
+                        `;
+                    });
+                    $autocompleteResults.html(html).show();
+                } else {
+                    $autocompleteResults.html('<div class="client-autocomplete-item text-muted">Клиенты не найдены</div>').show();
+                }
+            }
+        });
+    }
+    
+    // Обработка ввода в поле поиска
+    $clientSearch.on('input', function() {
+        clearTimeout(searchTimer);
+        const query = $(this).val().trim();
+        
+        if (query.length >= 2) {
+            searchTimer = setTimeout(() => searchClients(query), 300);
+        } else {
+            $autocompleteResults.hide().empty();
+        }
+    });
+    
+    // Обработка выбора клиента из автодополнения
+    $autocompleteResults.on('click', '.client-autocomplete-item', function() {
+        const clientId = $(this).data('client-id');
+        const clientName = $(this).data('client-name');
+        
+        // Заполняем поле поиска
+        $clientSearch.val(clientName);
+        
+        // Устанавливаем ID клиента в скрытое поле
+        $clientIdField.val(clientId);
+        
+        // Скрываем результаты поиска
+        $autocompleteResults.hide().empty();
+        
+        // Загружаем детали клиента
+        loadClientDetails(clientId);
+    });
+    
+    // Загрузка деталей клиента
+    function loadClientDetails(clientId) {
+        $.ajax({
+            url: `/crm/clients/${clientId}/get/`,
+            success: function(response) {
+                if (response.success) {
+                    const client = response.client;
+                    
+                    // Заполняем детали клиента
+                    $('#clientContactPerson').text(client.contact_person || '—');
+                    $('#clientPhone').text(client.phone || '—');
+                    $('#clientEmail').text(client.email || '—');
+                    $('#clientInn').text(client.inn || '—');
+                    $('#clientLegalAddress').text(client.legal_address || '—');
+                    
+                    // Заполняем поля формы
+                    $('#id_company_name').val(client.name).prop('readonly', true);
+                    $('#id_contact_person').val(client.contact_person || '').prop('readonly', true);
+                    $('#id_phone').val(client.phone || '').prop('readonly', true);
+                    $('#id_email').val(client.email || '').prop('readonly', true);
+                    
+                    // Показываем блок с деталями
+                    $clientDetails.show();
+                }
+            }
+        });
+    }
+    
+    // Очистка выбора клиента
+    function clearClientSelection() {
+        $clientSearch.val('');
+        $clientIdField.val('');
+        $clientDetails.hide();
+        
+        // Разблокируем поля формы
+        $('#id_company_name').val('').prop('readonly', false);
+        $('#id_contact_person').val('').prop('readonly', false);
+        $('#id_phone').val('').prop('readonly', false);
+        $('#id_email').val('').prop('readonly', false);
+    }
+    
+    // Обработка кнопки "Создать клиента"
+    $('#createClientBtn').click(function() {
+        $createClientModal.modal('show');
+    });
+    
+    // Обработка кнопки "Выбрать из списка"
+    $('#browseClientsBtn').click(function() {
+        loadClientsList();
+        $browseClientsModal.modal('show');
+    });
+    
+    // Загрузка списка клиентов в модальное окно
+    function loadClientsList(search = '') {
+        const $tableBody = $('#clientsTableBody');
+        const $loading = $('#clientsLoading');
+        const $empty = $('#clientsEmpty');
+        
+        $tableBody.empty();
+        $loading.show();
+        $empty.hide();
+        
+        $.ajax({
+            url: '{% url "client_search_ajax" %}',
+            data: { q: search },
+            success: function(response) {
+                $loading.hide();
+                
+                if (response.results.length > 0) {
+                    response.results.forEach(function(client) {
+                        $tableBody.append(`
+                            <tr>
+                                <td>${client.name}</td>
+                                <td>${client.contact_person || '—'}</td>
+                                <td>${client.phone || '—'}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary select-client-btn" 
+                                            data-client-id="${client.id}">
+                                        Выбрать
+                                    </button>
+                                </td>
+                            </tr>
+                        `);
+                    });
+                } else {
+                    $empty.show();
+                }
+            }
+        });
+    }
+    
+    // Поиск в списке клиентов
+    $('#clientListSearch').on('input', function() {
+        loadClientsList($(this).val());
+    });
+    
+    // Выбор клиента из списка
+    $('#clientsTableBody').on('click', '.select-client-btn', function() {
+        const clientId = $(this).data('client-id');
+        const clientName = $(this).closest('tr').find('td:first').text();
+        
+        $clientSearch.val(clientName);
+        $clientIdField.val(clientId);
+        
+        $browseClientsModal.modal('hide');
+        loadClientDetails(clientId);
+    });
+    
+    // Сохранение нового клиента
+    $('#saveClientBtn').click(function() {
+        const formData = {
+            name: $('#client_name').val(),
+            contact_person: $('#client_contact_person').val(),
+            phone: $('#client_phone').val(),
+            email: $('#client_email').val(),
+            inn: $('#client_inn').val()
+        };
+        
+        if (!formData.name) {
+            alert('Введите название компании');
+            return;
+        }
+        
+        $.ajax({
+            url: '{% url "client_create_ajax" %}',
+            method: 'POST',
+            data: JSON.stringify(formData),
+            contentType: 'application/json',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                if (response.success) {
+                    // Закрываем модальное окно
+                    $createClientModal.modal('hide');
+                    
+                    // Очищаем форму
+                    $clientQuickForm[0].reset();
+                    
+                    // Заполняем поля выбранным клиентом
+                    const client = response.client;
+                    $clientSearch.val(client.name);
+                    $clientIdField.val(client.id);
+                    loadClientDetails(client.id);
+                    
+                    // Показываем сообщение
+                    alert('Клиент успешно создан!');
+                } else {
+                    alert('Ошибка: ' + response.message);
+                }
+            },
+            error: function() {
+                alert('Произошла ошибка при создании клиента');
+            }
+        });
+    });
+    
+    // Скрытие автодополнения при клике вне его
+    $(document).on('click', function(e) {
+        if (!$(e.target).closest('.client-autocomplete-container').length) {
+            $autocompleteResults.hide();
+        }
+    });
+    
+    // Обработка клавиш в поле поиска
+    $clientSearch.on('keydown', function(e) {
+        const $items = $autocompleteResults.find('.client-autocomplete-item');
+        const $active = $items.filter('.active');
+        
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (!$active.length || $active.is($items.last())) {
+                $items.removeClass('active').first().addClass('active');
+            } else {
+                $active.removeClass('active').next().addClass('active');
+            }
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (!$active.length || $active.is($items.first())) {
+                $items.removeClass('active').last().addClass('active');
+            } else {
+                $active.removeClass('active').prev().addClass('active');
+            }
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if ($active.length) {
+                $active.click();
+            }
+        } else if (e.key === 'Escape') {
+            $autocompleteResults.hide();
+        }
+    });
+    
+    // Подсветка активного элемента в автодополнении
+    $autocompleteResults.on('mouseenter', '.client-autocomplete-item', function() {
+        $(this).addClass('active').siblings().removeClass('active');
+    });
+    
+    // Валидация формы перед отправкой
+    $('#leadForm').on('submit', function(e) {
+        const contactPerson = $('#id_contact_person').val();
+        const phone = $('#id_phone').val();
+        const productNeeded = $('#id_product_needed').val();
+        
+        if (!contactPerson.trim()) {
+            e.preventDefault();
+            alert('Пожалуйста, заполните поле "Контактное лицо"');
+            $('#id_contact_person').focus();
+            return false;
+        }
+        
+        if (!phone.trim()) {
+            e.preventDefault();
+            alert('Пожалуйста, заполните поле "Телефон"');
+            $('#id_phone').focus();
+            return false;
+        }
+        
+        if (!productNeeded.trim()) {
+            e.preventDefault();
+            alert('Пожалуйста, заполните поле "Требуемая продукция"');
+            $('#id_product_needed').focus();
+            return false;
+        }
+        
+        return true;
+    });
+    
+    // Инициализация при загрузке страницы
+    function init() {
+        // Если уже выбран клиент, загружаем его детали
+        const clientId = $clientIdField.val();
+        if (clientId) {
+            loadClientDetails(clientId);
+        }
+        
+        // Настройка поля поиска
+        $clientSearch.focus();
+    }
+    
+    init();
+});
+</script>
+{% endblock %}

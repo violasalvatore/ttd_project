@@ -1,0 +1,168 @@
+<!-- crm/templates/crm/leads/includes/client_modals.html -->
+{% load static %}
+
+<!-- Модальное окно для создания клиента -->
+<div class="modal fade" id="createClientModal" tabindex="-1" aria-labelledby="createClientModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createClientModalLabel">Быстрое создание клиента</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="clientQuickForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="client_name" class="form-label">Название компании *</label>
+                        <input type="text" class="form-control" id="client_name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="client_contact_person" class="form-label">Контактное лицо</label>
+                        <input type="text" class="form-control" id="client_contact_person" name="contact_person">
+                    </div>
+                    <div class="mb-3">
+                        <label for="client_phone" class="form-label">Телефон</label>
+                        <input type="text" class="form-control" id="client_phone" name="phone">
+                    </div>
+                    <div class="mb-3">
+                        <label for="client_email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="client_email" name="email">
+                    </div>
+                    <div class="mb-3">
+                        <label for="client_inn" class="form-label">ИНН</label>
+                        <input type="text" class="form-control" id="client_inn" name="inn">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="saveClientBtn">Сохранить клиента</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для выбора из списка -->
+<div class="modal fade" id="browseClientsModal" tabindex="-1" aria-labelledby="browseClientsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="browseClientsModalLabel">Выбор клиента из списка</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <input type="text" class="form-control" id="clientListSearch" placeholder="Поиск по названию компании...">
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover" id="clientsTable">
+                        <thead>
+                            <tr>
+                                <th>Название компании</th>
+                                <th>Контактное лицо</th>
+                                <th>Телефон</th>
+                                <th>Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsTableBody">
+                            <!-- Данные загружаются через AJAX -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center" id="clientsLoading">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Загрузка...</span>
+                    </div>
+                </div>
+                <div class="text-center" id="clientsEmpty" style="display: none;">
+                    <p class="text-muted">Клиенты не найдены</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Стили для автокомплита -->
+<style>
+    .client-autocomplete-container {
+        position: relative;
+    }
+    .client-autocomplete-results {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #ddd;
+        border-top: none;
+        border-radius: 0 0 5px 5px;
+        max-height: 300px;
+        overflow-y: auto;
+        z-index: 1000;
+        display: none;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .client-autocomplete-item {
+        padding: 10px 15px;
+        cursor: pointer;
+        border-bottom: 1px solid #eee;
+        transition: background-color 0.2s;
+    }
+    .client-autocomplete-item:last-child {
+        border-bottom: none;
+    }
+    .client-autocomplete-item:hover {
+        background-color: #f5f5f5;
+    }
+    .client-autocomplete-item.active {
+        background-color: #e3f2fd;
+    }
+    .client-info-badge {
+        font-size: 0.8em;
+        color: #666;
+        margin-left: 10px;
+        padding: 2px 6px;
+        background-color: #f1f1f1;
+        border-radius: 3px;
+    }
+    .client-actions {
+        margin-top: 10px;
+        display: flex;
+        gap: 5px;
+    }
+    .client-details {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 15px;
+        margin-top: 20px;
+        display: none;
+    }
+    .client-details h6 {
+        color: #495057;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 5px;
+    }
+    #clientQuickForm .form-control {
+        margin-bottom: 10px;
+    }
+    .client-detail-item {
+        margin-bottom: 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px dotted #dee2e6;
+    }
+    .client-detail-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+    .client-detail-label {
+        font-weight: 600;
+        color: #495057;
+        min-width: 150px;
+        display: inline-block;
+    }
+</style>

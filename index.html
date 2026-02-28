@@ -1,0 +1,1875 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ТТД Татнефть | Универсальный оператор снабжения и сбыта</title>
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+<style>
+:root {
+--primary: #0056A4;
+--primary-dark: #003A73;
+--primary-light: #E8F2FC;
+--primary-gradient: linear-gradient(135deg, #0056A4 0%, #003A73 100%);
+--accent: #FF7A45;
+--accent-light: #FF9A6C;
+--accent-gradient: linear-gradient(135deg, #FF7A45 0%, #FF9A6C 100%);
+--secondary: #00A79D;
+--light: #FFFFFF;
+--dark: #1A1A1A;
+--gray-50: #FAFAFA;
+--gray-100: #F5F5F5;
+--gray-200: #EEEEEE;
+--gray-300: #E0E0E0;
+--gray-600: #757575;
+--gray-800: #424242;
+--shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+--shadow-md: 0 4px 20px rgba(0, 0, 0, 0.08);
+--shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.12);
+--shadow-xl: 0 12px 60px rgba(0, 0, 0, 0.16);
+--radius-sm: 8px;
+--radius-md: 12px;
+--radius-lg: 16px;
+--radius-xl: 24px;
+--radius-full: 9999px;
+--transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+--transition-fast: all 0.2s ease;
+
+/* Новые переменные для формы */
+--form-bg: #ffffff;
+--form-text: #2D3748;
+--form-muted: #718096;
+--form-border: #E2E8F0;
+--form-accent: #00A79D;
+--form-accent-light: #E6F7F6;
+--form-radius: 16px;
+}
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+body {
+font-family: 'Inter', sans-serif;
+color: var(--dark);
+line-height: 1.6;
+overflow-x: hidden;
+background-color: var(--light);
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+}
+h1, h2, h3, h4, h5, h6 {
+font-family: 'Manrope', sans-serif;
+font-weight: 700;
+line-height: 1.2;
+letter-spacing: -0.02em;
+}
+.section-title {
+position: relative;
+padding-bottom: 24px;
+margin-bottom: 64px;
+}
+.section-title::after {
+content: '';
+position: absolute;
+bottom: 0;
+left: 0;
+width: 80px;
+height: 4px;
+background: var(--accent-gradient);
+border-radius: 2px;
+}
+.section-title.text-center::after {
+left: 50%;
+transform: translateX(-50%);
+}
+.navbar {
+padding: 20px 0;
+background: rgba(255, 255, 255, 0.98) !important;
+backdrop-filter: blur(20px);
+border-bottom: 1px solid rgba(0, 86, 164, 0.08);
+transition: var(--transition);
+}
+.navbar.scrolled {
+padding: 12px 0;
+box-shadow: var(--shadow-md);
+}
+.navbar-brand {
+font-family: 'Manrope', sans-serif;
+font-weight: 800;
+font-size: 28px;
+color: var(--primary) !important;
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.navbar-brand .logo-dot {
+width: 8px;
+height: 8px;
+background: var(--accent);
+border-radius: 50%;
+display: inline-block;
+margin-left: 4px;
+}
+.nav-link {
+font-weight: 500;
+color: var(--gray-800) !important;
+padding: 8px 16px !important;
+position: relative;
+transition: var(--transition-fast);
+font-size: 15px;
+}
+.nav-link::before {
+content: '';
+position: absolute;
+bottom: 0;
+left: 16px;
+right: 16px;
+height: 2px;
+background: var(--accent-gradient);
+border-radius: 1px;
+transform: scaleX(0);
+transform-origin: center;
+transition: var(--transition-fast);
+}
+.nav-link:hover::before,
+.nav-link.active::before {
+transform: scaleX(1);
+}
+.nav-link:hover {
+color: var(--primary) !important;
+}
+.btn {
+font-weight: 600;
+padding: 12px 32px;
+border-radius: var(--radius-sm);
+transition: var(--transition);
+border: none;
+font-family: 'Manrope', sans-serif;
+font-size: 15px;
+position: relative;
+overflow: hidden;
+letter-spacing: 0.01em;
+}
+.btn::after {
+content: '';
+position: absolute;
+top: 50%;
+left: 50%;
+width: 0;
+height: 0;
+background: rgba(255, 255, 255, 0.2);
+border-radius: 50%;
+transform: translate(-50%, -50%);
+transition: width 0.4s, height 0.4s;
+}
+.btn:hover::after {
+width: 300px;
+height: 300px;
+}
+.btn-primary {
+background: var(--primary-gradient);
+color: white;
+border: none;
+box-shadow: 0 4px 12px rgba(0, 86, 164, 0.2);
+}
+.btn-primary:hover {
+transform: translateY(-2px);
+box-shadow: 0 8px 24px rgba(0, 86, 164, 0.3);
+color: white;
+}
+.btn-accent {
+background: var(--accent-gradient);
+color: white;
+border: none;
+box-shadow: 0 4px 12px rgba(255, 122, 69, 0.2);
+}
+.btn-accent:hover {
+transform: translateY(-2px);
+box-shadow: 0 8px 24px rgba(255, 122, 69, 0.3);
+color: white;
+}
+.btn-outline-primary {
+border: 2px solid var(--primary);
+color: var(--primary);
+background: transparent;
+}
+.btn-outline-primary:hover {
+background: var(--primary);
+color: white;
+transform: translateY(-2px);
+box-shadow: 0 4px 12px rgba(0, 86, 164, 0.2);
+}
+.hero-section {
+min-height: 100vh;
+display: flex;
+align-items: center;
+position: relative;
+overflow: hidden;
+padding: 120px 0 80px;
+background: linear-gradient(135deg, #0056A4 0%, #003A73 100%);
+}
+.hero-bg {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+z-index: 1;
+opacity: 0.15;
+}
+.hero-bg img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+object-position: center;
+filter: grayscale(100%) contrast(120%);
+}
+.hero-content {
+position: relative;
+z-index: 2;
+color: white;
+}
+.hero-title {
+font-size: 64px;
+font-weight: 800;
+margin-bottom: 24px;
+line-height: 1.1;
+}
+.hero-title .gradient-text {
+background: linear-gradient(90deg, #FFFFFF 0%, var(--accent-light) 100%);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+.hero-subtitle {
+font-size: 20px;
+color: rgba(255, 255, 255, 0.9);
+margin-bottom: 40px;
+max-width: 600px;
+font-weight: 400;
+line-height: 1.6;
+}
+.hero-stats {
+display: flex;
+gap: 48px;
+margin-top: 64px;
+padding-top: 48px;
+border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.hero-stat {
+text-align: center;
+}
+.hero-stat-number {
+font-size: 48px;
+font-weight: 800;
+color: white;
+margin-bottom: 8px;
+font-family: 'Manrope', sans-serif;
+}
+.hero-stat-label {
+font-size: 14px;
+color: rgba(255, 255, 255, 0.7);
+text-transform: uppercase;
+letter-spacing: 0.1em;
+font-weight: 500;
+}
+.services-section {
+padding: 120px 0;
+background: var(--gray-50);
+}
+.service-card {
+background: white;
+border-radius: var(--radius-lg);
+padding: 48px 32px;
+height: 100%;
+transition: var(--transition);
+border: 1px solid var(--gray-200);
+position: relative;
+overflow: hidden;
+text-align: center;
+}
+.service-card::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 4px;
+background: var(--accent-gradient);
+}
+.service-card:hover {
+transform: translateY(-8px);
+box-shadow: var(--shadow-xl);
+}
+.service-icon {
+width: 80px;
+height: 80px;
+border-radius: var(--radius-lg);
+display: flex;
+align-items: center;
+justify-content: center;
+margin: 0 auto 32px;
+font-size: 32px;
+background: var(--primary-gradient);
+color: white;
+box-shadow: 0 8px 24px rgba(0, 86, 164, 0.2);
+}
+.service-title {
+font-size: 22px;
+margin-bottom: 16px;
+color: var(--dark);
+}
+.service-description {
+color: var(--gray-600);
+font-size: 15px;
+line-height: 1.6;
+}
+.about-section {
+padding: 120px 0;
+background: white;
+}
+.about-content {
+padding-right: 48px;
+}
+.about-features {
+display: grid;
+gap: 24px;
+margin-top: 40px;
+}
+.about-feature {
+display: flex;
+align-items: flex-start;
+gap: 16px;
+}
+.about-feature-icon {
+width: 48px;
+height: 48px;
+border-radius: 12px;
+display: flex;
+align-items: center;
+justify-content: center;
+background: var(--primary-light);
+color: var(--primary);
+flex-shrink: 0;
+font-size: 20px;
+}
+.about-image {
+border-radius: var(--radius-xl);
+overflow: hidden;
+box-shadow: var(--shadow-xl);
+transform: perspective(1000px) rotateY(-5deg);
+transition: var(--transition);
+}
+.about-image:hover {
+transform: perspective(1000px) rotateY(0deg);
+}
+.about-image img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+object-position: center;
+}
+.process-section {
+padding: 120px 0;
+background: linear-gradient(135deg, var(--primary-light) 0%, rgba(232, 242, 252, 0.5) 100%);
+position: relative;
+overflow: hidden;
+}
+.process-step {
+position: relative;
+padding: 40px;
+background: white;
+border-radius: var(--radius-lg);
+box-shadow: var(--shadow-md);
+margin-bottom: 32px;
+transition: var(--transition);
+}
+.process-step:hover {
+transform: translateY(-4px);
+box-shadow: var(--shadow-lg);
+}
+.step-number {
+position: absolute;
+top: -20px;
+left: 40px;
+width: 56px;
+height: 56px;
+background: var(--accent-gradient);
+color: white;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 24px;
+font-weight: 700;
+font-family: 'Manrope', sans-serif;
+box-shadow: 0 8px 24px rgba(255, 122, 69, 0.3);
+}
+.advantages-section {
+padding: 120px 0;
+background: white;
+}
+.advantage-card {
+background: var(--gray-50);
+border-radius: var(--radius-lg);
+padding: 40px;
+height: 100%;
+transition: var(--transition);
+border: 1px solid transparent;
+}
+.advantage-card:hover {
+background: white;
+border-color: var(--primary-light);
+transform: translateY(-4px);
+box-shadow: var(--shadow-lg);
+}
+.advantage-number {
+font-size: 48px;
+font-weight: 800;
+color: var(--primary);
+margin-bottom: 16px;
+font-family: 'Manrope', sans-serif;
+opacity: 0.1;
+}
+
+/* СЕКЦИЯ КОНТАКТОВ И ФОРМЫ */
+.contact-section {
+padding: 120px 0;
+background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+color: var(--form-text);
+position: relative;
+overflow: hidden;
+}
+
+.contact-form {
+background: var(--form-bg);
+border: 1px solid var(--form-border);
+border-radius: var(--form-radius);
+box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+padding: 48px;
+}
+
+.contact-form .card {
+background: #ffffff;
+border: 1px solid rgba(0, 0, 0, 0.06);
+border-radius: 12px;
+box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+transition: all 0.3s ease;
+margin-bottom: 24px;
+}
+
+.contact-form .card:hover {
+box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+transform: translateY(-2px);
+}
+
+.contact-form .card-header {
+background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+border-bottom: 2px solid var(--form-accent);
+color: var(--form-text);
+font-weight: 600;
+padding: 1.25rem 1.5rem;
+border-radius: 12px 12px 0 0 !important;
+font-size: 1.1rem;
+}
+
+.contact-form .card-body {
+padding: 1.5rem;
+}
+
+.contact-form .form-label {
+color: var(--form-text);
+font-weight: 500;
+margin-bottom: 0.5rem;
+font-size: 0.95rem;
+}
+
+.contact-form .form-control,
+.contact-form .form-select {
+background: #ffffff;
+border: 1px solid var(--form-border);
+border-radius: 10px;
+color: var(--form-text);
+padding: 0.75rem 1rem;
+font-size: 0.95rem;
+transition: all 0.3s ease;
+}
+
+.contact-form .form-control:focus,
+.contact-form .form-select:focus {
+border-color: var(--form-accent);
+box-shadow: 0 0 0 3px rgba(0, 167, 157, 0.15);
+background: #ffffff;
+outline: none;
+}
+
+.contact-form .form-control::placeholder {
+color: #A0AEC0;
+}
+
+/* Стили для select элементов */
+.contact-form .form-select {
+appearance: none;
+background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='%232D3748' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+background-repeat: no-repeat;
+background-position: right 1rem center;
+background-size: 16px 12px;
+padding-right: 2.5rem;
+}
+
+.contact-form .form-select option {
+background: #ffffff;
+color: var(--form-text);
+padding: 12px;
+}
+
+/* Карточки выбора сотрудничества */
+.cooperation-option {
+height: 100%;
+min-height: 180px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 1.5rem;
+background: #ffffff;
+border: 2px solid #E2E8F0;
+border-radius: 12px;
+cursor: pointer;
+transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+position: relative;
+}
+
+.cooperation-option:hover {
+border-color: var(--form-accent);
+transform: translateY(-4px);
+box-shadow: 0 10px 30px rgba(0, 167, 157, 0.12);
+}
+
+.cooperation-option.selected {
+border-color: var(--form-accent);
+background: var(--form-accent-light);
+transform: translateY(-4px);
+box-shadow: 0 12px 35px rgba(0, 167, 157, 0.18);
+}
+
+.cooperation-check {
+position: absolute;
+top: 12px;
+right: 12px;
+width: 24px;
+height: 24px;
+border-radius: 50%;
+background: var(--form-accent);
+color: white;
+display: flex;
+align-items: center;
+justify-content: center;
+opacity: 0;
+transform: scale(0);
+transition: all 0.3s ease;
+font-size: 12px;
+}
+
+.cooperation-option.selected .cooperation-check {
+opacity: 1;
+transform: scale(1);
+}
+
+.cooperation-option i {
+font-size: 2.5rem;
+margin-bottom: 1rem;
+color: var(--form-accent);
+transition: all 0.3s ease;
+}
+
+.cooperation-option.selected i {
+transform: scale(1.1);
+}
+
+.cooperation-option h6 {
+color: var(--form-text);
+font-weight: 600;
+margin-bottom: 0.5rem;
+font-size: 1.05rem;
+}
+
+.cooperation-option p {
+color: var(--form-muted);
+font-size: 0.85rem;
+line-height: 1.4;
+margin: 0;
+text-align: center;
+}
+
+/* Поля с ограничением символов */
+.char-counter {
+font-size: 0.75rem;
+color: #A0AEC0;
+text-align: right;
+margin-top: 0.25rem;
+}
+
+.char-counter.limit-reached {
+color: #E53E3E;
+}
+
+/* Кнопка отправки */
+#submitBtn {
+background: linear-gradient(135deg, var(--form-accent) 0%, #00C2B3 100%);
+border: none;
+border-radius: 12px;
+padding: 1rem 2rem;
+font-weight: 600;
+font-size: 1.1rem;
+color: white;
+transition: all 0.3s ease;
+width: 100%;
+}
+
+#submitBtn:hover:not(:disabled) {
+transform: translateY(-3px);
+box-shadow: 0 15px 35px rgba(0, 167, 157, 0.25);
+}
+
+#submitBtn:active:not(:disabled) {
+transform: translateY(-1px);
+}
+
+/* Обязательные поля */
+.required-star {
+color: #E53E3E;
+margin-left: 2px;
+}
+
+/* Валидация */
+.is-invalid {
+border-color: #FC8181 !important;
+background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23FC8181' viewBox='0 0 12 12'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23FC8181' stroke='none'/%3e%3c/svg%3e");
+background-repeat: no-repeat;
+background-position: right calc(0.375em + 0.1875rem) center;
+background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.footer {
+background: var(--dark);
+color: white;
+padding: 80px 0 40px;
+position: relative;
+}
+.footer::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 4px;
+background: var(--accent-gradient);
+}
+.footer-title {
+color: white;
+margin-bottom: 24px;
+position: relative;
+padding-bottom: 16px;
+font-size: 18px;
+font-weight: 700;
+}
+.footer-title::after {
+content: '';
+position: absolute;
+bottom: 0;
+left: 0;
+width: 40px;
+height: 2px;
+background: var(--accent);
+}
+.footer-links {
+list-style: none;
+padding: 0;
+}
+.footer-links li {
+margin-bottom: 12px;
+}
+.footer-link {
+color: rgba(255, 255, 255, 0.7);
+text-decoration: none;
+transition: var(--transition-fast);
+font-size: 15px;
+display: inline-flex;
+align-items: center;
+gap: 8px;
+}
+.footer-link:hover {
+color: white;
+transform: translateX(4px);
+}
+.social-links {
+display: flex;
+gap: 12px;
+margin-top: 24px;
+}
+.social-link {
+width: 40px;
+height: 40px;
+border-radius: 50%;
+background: rgba(255, 255, 255, 0.1);
+display: flex;
+align-items: center;
+justify-content: center;
+color: white;
+text-decoration: none;
+transition: var(--transition);
+}
+.social-link:hover {
+background: var(--accent);
+transform: translateY(-2px);
+}
+.copyright {
+padding-top: 40px;
+margin-top: 40px;
+border-top: 1px solid rgba(255, 255, 255, 0.1);
+color: rgba(255, 255, 255, 0.5);
+font-size: 14px;
+}
+
+/* Анимации */
+@keyframes fadeInUp {
+from {
+opacity: 0;
+transform: translateY(40px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+@keyframes float {
+0%, 100% {
+transform: translateY(0);
+}
+50% {
+transform: translateY(-10px);
+}
+}
+@keyframes shake {
+0%, 100% { transform: translateX(0); }
+10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideInRight {
+from {
+transform: translateX(100%);
+opacity: 0;
+}
+to {
+transform: translateX(0);
+opacity: 1;
+}
+}
+
+.animate-fade-in-up {
+animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.animate-float {
+animation: float 3s ease-in-out infinite;
+}
+.animate-delay-1 {
+animation-delay: 0.2s;
+}
+.animate-delay-2 {
+animation-delay: 0.4s;
+}
+.animate-delay-3 {
+animation-delay: 0.6s;
+}
+
+/* Тост уведомления */
+.custom-toast {
+border-radius: 12px;
+border: none;
+box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+backdrop-filter: blur(10px);
+animation: slideInRight 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+z-index: 9999;
+}
+
+.custom-toast.alert-success {
+background: linear-gradient(135deg, #48BB78 0%, #38A169 100%);
+color: white;
+}
+
+.custom-toast.alert-danger {
+background: linear-gradient(135deg, #F56565 0%, #E53E3E 100%);
+color: white;
+}
+
+.decor-circle {
+position: absolute;
+border-radius: 50%;
+background: var(--accent);
+opacity: 0.1;
+filter: blur(40px);
+z-index: 0;
+}
+.decor-circle-1 {
+width: 400px;
+height: 400px;
+top: -200px;
+right: -200px;
+}
+.decor-circle-2 {
+width: 300px;
+height: 300px;
+bottom: -150px;
+left: -150px;
+}
+.text-gradient {
+background: var(--accent-gradient);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+
+/* Анимации для модального окна */
+.modal-content {
+transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+}
+
+.modal.fade .modal-dialog {
+transform: translate(0, -50px);
+transition: transform 0.3s ease-out;
+}
+
+.modal.show .modal-dialog {
+transform: translate(0, 0);
+}
+
+@media (max-width: 992px) {
+.hero-title { font-size: 48px; }
+.about-content { padding-right: 0; margin-bottom: 48px; }
+.about-image { transform: none; }
+.hero-stats { gap: 32px; }
+.hero-stat-number { font-size: 36px; }
+}
+@media (max-width: 768px) {
+.hero-title { font-size: 36px; }
+.hero-subtitle { font-size: 18px; }
+.hero-section { padding: 100px 0 60px; }
+.section-title { margin-bottom: 48px; }
+.service-card, .process-step, .advantage-card { padding: 32px 24px; }
+.contact-form { padding: 32px 24px; }
+.hero-stats { flex-direction: column; gap: 24px; margin-top: 48px; padding-top: 32px; }
+.hero-stat { text-align: left; display: flex; align-items: center; gap: 20px; }
+.hero-stat-number { font-size: 32px; margin-bottom: 0; }
+}
+</style>
+</head>
+<body>
+<!-- Навигация -->
+<nav class="navbar navbar-expand-lg navbar-light fixed-top">
+    <div class="container">
+        <!-- Логотип -->
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-building"></i>
+            <span>ТТД<span class="logo-dot"></span>Татнефть</span>
+        </a>
+
+        <!-- Меню-бутылка -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Основное меню -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'about' in request.path %}active{% endif %}" href="#about">О компании</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'services' in request.path %}active{% endif %}" href="#services">Услуги</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'process' in request.path %}active{% endif %}" href="#process">Процесс</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'advantages' in request.path %}active{% endif %}" href="#advantages">Преимущества</a>
+                </li>
+                
+                <!-- Кнопки справа -->
+                <li class="nav-item ms-3 d-flex align-items-center gap-2">
+                    <!-- Кнопка "Оставить заявку" (всегда видна) -->
+                    <a class="btn btn-accent d-flex align-items-center" href="#contact">
+                        <i class="bi bi-chat-dots me-2"></i>Оставить заявку
+                    </a>
+                    <!-- Условная навигация -->
+    {% if request.user.is_authenticated %}
+        <!-- Если авторизован — показываем имя и кнопку "В кабинет" -->
+        <span class="nav-link text-primary d-flex align-items-center">
+            <i class="bi bi-person-circle me-1"></i>{{ request.user.username }}
+        </span>
+        <a class="btn btn-outline-primary d-flex align-items-center" href="/crm/">
+            <i class="bi bi-layout-text-sidebar-reverse me-2"></i>В кабинет
+        </a>
+        <a class="btn btn-outline-danger d-flex align-items-center" href="{% url 'logout' %}">
+            <i class="bi bi-box-arrow-right me-2"></i>Выход
+        </a>
+    {% else %}
+        <!-- Если не авторизован — показываем кнопку входа -->
+        <a class="btn btn-outline-primary d-flex align-items-center" href="{% url 'login' %}">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Войти в CRM
+        </a>
+    {% endif %}
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Герой-секция -->
+<section id="home" class="hero-section">
+<div class="hero-bg">
+<img src="{% static 'images/logistics.jpg' %}" alt="Логистика и поставки">
+</div>
+<div class="decor-circle decor-circle-1"></div>
+<div class="decor-circle decor-circle-2"></div>
+<div class="container">
+<div class="row align-items-center">
+<div class="col-lg-7 hero-content">
+<h1 class="hero-title animate-fade-in-up">
+Ваши товары —<br>
+<span class="gradient-text">наш профессиональный подход</span>
+</h1>
+<p class="hero-subtitle animate-fade-in-up animate-delay-1">
+Торгово-технический дом «Татнефть» — единый оператор снабжения и сбыта
+Группы компаний «Татнефть». Работаем с любой продукцией в рамках
+заключённых контрактов.
+</p>
+<div class="d-flex flex-wrap gap-3 animate-fade-in-up animate-delay-2">
+<a href="#contact" class="btn btn-accent">
+<i class="bi bi-handshake me-2"></i>Начать сотрудничество
+</a>
+<a href="#about" class="btn btn-outline-primary">
+<i class="bi bi-info-circle me-2"></i>Узнать больше
+</a>
+</div>
+<div class="hero-stats animate-fade-in-up animate-delay-3">
+<div class="hero-stat">
+<div class="hero-stat-number">500+</div>
+<div>
+<div class="hero-stat-label">Компаний</div>
+<div class="hero-stat-label">партнёров</div>
+</div>
+</div>
+<div class="hero-stat">
+<div class="hero-stat-number">20+</div>
+<div>
+<div class="hero-stat-label">Лет</div>
+<div class="hero-stat-label">на рынке</div>
+</div>
+</div>
+<div class="hero-stat">
+<div class="hero-stat-number">∞</div>
+<div>
+<div class="hero-stat-label">Типов</div>
+<div class="hero-stat-label">продукции</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Услуги -->
+<section id="services" class="services-section">
+<div class="container">
+<div class="row">
+<div class="col-lg-6 mx-auto text-center mb-5">
+<h2 class="section-title text-center">Наши ключевые услуги</h2>
+<p class="text-muted">Комплексные решения для вашего бизнеса</p>
+</div>
+</div>
+<div class="row g-4">
+<div class="col-lg-4">
+<div class="service-card animate-fade-in-up">
+<div class="service-icon">
+<i class="bi bi-truck"></i>
+</div>
+<h3 class="service-title">Поставки и логистика</h3>
+<p class="service-description">
+Организация поставок любой продукции с полным контролем
+логистической цепочки и таможенного оформления.
+</p>
+</div>
+</div>
+<div class="col-lg-4">
+<div class="service-card animate-fade-in-up animate-delay-1">
+<div class="service-icon">
+<i class="bi bi-cart-check"></i>
+</div>
+<h3 class="service-title">Сбыт продукции</h3>
+<p class="service-description">
+Поиск покупателей и организация продаж вашей продукции
+через нашу дистрибьюторскую сеть.
+</p>
+</div>
+</div>
+<div class="col-lg-4">
+<div class="service-card animate-fade-in-up animate-delay-2">
+<div class="service-icon">
+<i class="bi bi-file-text"></i>
+</div>
+<h3 class="service-title">Контрактное сопровождение</h3>
+<p class="service-description">
+Полное юридическое и документальное сопровождение
+сделок от переговоров до исполнения контрактов.
+</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- О компании -->
+<section id="about" class="about-section">
+<div class="container">
+<div class="row align-items-center">
+<div class="col-lg-6">
+<div class="about-content">
+<h2 class="section-title">О компании</h2>
+<p class="lead mb-4">
+Торгово-технический дом «Татнефть» — это не просто поставщик.
+Мы становимся вашим внешним отделом сбыта и закупок,
+предоставляя полный спектр услуг по организации поставок и продаж.
+</p>
+<div class="about-features">
+<div class="about-feature">
+<div class="about-feature-icon">
+<i class="bi bi-shield-check"></i>
+</div>
+<div>
+<h5 class="mb-1">Надёжность и опыт</h5>
+<p class="text-muted mb-0">Более 20 лет успешной работы на рынке</p>
+</div>
+</div>
+<div class="about-feature">
+<div class="about-feature-icon">
+<i class="bi bi-infinity"></i>
+</div>
+<div>
+<h5 class="mb-1">Без ограничений</h5>
+<p class="text-muted mb-0">Работаем с любой продукцией и товарами</p>
+</div>
+</div>
+<div class="about-feature">
+<div class="about-feature-icon">
+<i class="bi bi-people"></i>
+</div>
+<div>
+<h5 class="mb-1">Профессиональная команда</h5>
+<p class="text-muted mb-0">Эксперты с отраслевым опытом</p>
+</div>
+</div>
+</div>
+<a href="#contact" class="btn btn-primary mt-4">
+<i class="bi bi-calendar-check me-2"></i>Запросить консультацию
+</a>
+</div>
+</div>
+<div class="col-lg-6">
+<div class="about-image animate-float">
+<img src="{% static 'images/about-team.jpg' %}" alt="Команда профессионалов">
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Процесс работы -->
+<section id="process" class="process-section">
+<div class="container">
+<div class="row">
+<div class="col-lg-8 mx-auto text-center mb-5">
+<h2 class="section-title text-center">Как мы работаем</h2>
+<p class="text-muted">Простой и прозрачный процесс сотрудничества</p>
+</div>
+</div>
+<div class="row">
+<div class="col-lg-10 mx-auto">
+<div class="process-step">
+<div class="step-number">1</div>
+<h4 class="mb-3">Анализ потребностей</h4>
+<p class="text-muted mb-0">
+Мы изучаем ваш бизнес, анализируем потребности и формируем
+индивидуальное предложение по поставкам или сбыту продукции.
+</p>
+</div>
+<div class="process-step">
+<div class="step-number">2</div>
+<h4 class="mb-3">Разработка стратегии</h4>
+<p class="text-muted mb-0">
+Создаём детальный план сотрудничества с учётом всех нюансов:
+ценообразование, логистика, сроки и условия оплаты.
+</p>
+</div>
+<div class="process-step">
+<div class="step-number">3</div>
+<h4 class="mb-3">Заключение контракта</h4>
+<p class="text-muted mb-0">
+Подписываем официальный договор, который гарантирует
+защиту интересов обеих сторон и прозрачность условий.
+</p>
+</div>
+<div class="process-step">
+<div class="step-number">4</div>
+<h4 class="mb-3">Реализация и поддержка</h4>
+<p class="text-muted mb-0">
+Полностью сопровождаем сделку: от поиска партнёров до
+финального документооборота и отчётности.
+</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Преимущества -->
+<section id="advantages" class="advantages-section">
+<div class="container">
+<div class="row">
+<div class="col-lg-8 mx-auto text-center mb-5">
+<h2 class="section-title text-center">Наши преимущества</h2>
+<p class="text-muted">Почему партнёры выбирают нас</p>
+</div>
+</div>
+<div class="row g-4">
+<div class="col-lg-4">
+<div class="advantage-card">
+<div class="advantage-number">01</div>
+<h4 class="mb-3">Доступ к ресурсам</h4>
+<p class="text-muted mb-0">
+Используем инфраструктуру и партнёрскую сеть Группы «Татнефть»
+для решения ваших задач.
+</p>
+</div>
+</div>
+<div class="col-lg-4">
+<div class="advantage-card">
+<div class="advantage-number">02</div>
+<h4 class="mb-3">Полный цикл услуг</h4>
+<p class="text-muted mb-0">
+От поиска партнёров до финального документооборота —
+берём на себя все этапы сделки.
+</p>
+</div>
+</div>
+<div class="col-lg-4">
+<div class="advantage-card">
+<div class="advantage-number">03</div>
+<h4 class="mb-3">Юридическая защита</h4>
+<p class="text-muted mb-0">
+Гарантируем юридическую чистоту сделок и полную
+прозрачность всех процессов.
+</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Форма заявки -->
+<section id="contact" class="contact-section">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-10 mx-auto text-center mb-5">
+        <h2 class="mb-3">Готовы к сотрудничеству?</h2>
+        <p class="lead" style="color: var(--form-muted);">Оставьте заявку и получите коммерческое предложение в течение 24 часов</p>
+      </div>
+    </div>
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="contact-form">
+          <form id="contactForm">
+            {% csrf_token %}
+            
+            <!-- Заголовок формы -->
+            <div class="text-center mb-5">
+              <h4 class="mb-2">Заполните форму заявки</h4>
+              <p style="color: var(--form-muted);">Поля, отмеченные <span class="required-star">*</span>, обязательны для заполнения</p>
+            </div>
+            
+            <!-- РАЗДЕЛ 1: Основные данные -->
+            <div class="card">
+              <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person-circle me-2"></i>Контактная информация</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">ФИО <span class="required-star">*</span></label>
+                    <input type="text" class="form-control" name="name" placeholder="Иванов Иван Иванович" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Должность <span class="required-star">*</span></label>
+                    <input type="text" class="form-control" name="position" placeholder="Директор по закупкам" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Компания <span class="required-star">*</span></label>
+                    <input type="text" class="form-control" name="company" placeholder="ООО 'Ваша Компания'" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Сфера деятельности <span class="required-star">*</span></label>
+                    <input type="text" class="form-control" name="industry" placeholder="Промышленность, строительство и т.д." required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Телефон <span class="required-star">*</span></label>
+                    <input type="tel" class="form-control" name="phone" placeholder="+7 (999) 123-45-67" required maxlength="20">
+                    <div class="char-counter" id="phone-counter">0/20</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Email <span class="required-star">*</span></label>
+                    <input type="email" class="form-control" name="email" placeholder="example@company.ru" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- РАЗДЕЛ 2: Тип сотрудничества -->
+            <div class="card mt-4">
+              <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-handshake me-2"></i>Направление сотрудничества</h5>
+              </div>
+              <div class="card-body">
+                <label class="form-label mb-3">Выберите тип сотрудничества <span class="required-star">*</span></label>
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <div class="cooperation-option" data-value="sales">
+                      <div class="cooperation-check"><i class="bi bi-check"></i></div>
+                      <i class="bi bi-cart-check"></i>
+                      <h6>Сбыт</h6>
+                      <p>Хочу реализовать свою продукцию</p>
+                      <input type="radio" class="d-none" name="cooperation_type" value="sales" checked>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="cooperation-option" data-value="supply">
+                      <div class="cooperation-check"><i class="bi bi-check"></i></div>
+                      <i class="bi bi-truck"></i>
+                      <h6>Закупка</h6>
+                      <p>Нужно закупить материалы или оборудование</p>
+                      <input type="radio" class="d-none" name="cooperation_type" value="supply">
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="cooperation-option" data-value="both">
+                      <div class="cooperation-check"><i class="bi bi-check"></i></div>
+                      <i class="bi bi-arrows-angle-contract"></i>
+                      <h6>Взаимные поставки</h6>
+                      <p>И закупка, и сбыт продукции</p>
+                      <input type="radio" class="d-none" name="cooperation_type" value="both">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- РАЗДЕЛ 3: Информация о продукции -->
+            <div class="card mt-4">
+              <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Информация о продукции</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label">Наименование продукции / услуги <span class="required-star">*</span></label>
+                    <textarea class="form-control" name="product_name" rows="2" placeholder="Что вы хотите продать или закупить?" required></textarea>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Количество / объем <span class="required-star">*</span></label>
+                    <input type="text" class="form-control" name="quantity" placeholder="100 тонн, 500 шт." required>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Стоимость (ориентировочно)</label>
+                    <input type="text" class="form-control" name="price" placeholder="В рублях или другой валюте">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Сроки <span class="required-star">*</span></label>
+                    <select class="form-select" name="timeframe" required>
+                      <option value="">Выберите срок</option>
+                      <option value="urgent">Срочно (до 7 дней)</option>
+                      <option value="week">В течение недели</option>
+                      <option value="month">В течение месяца</option>
+                      <option value="quarter">В течение квартала</option>
+                      <option value="regular">Регулярные поставки</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Технические требования / описание</label>
+                    <textarea class="form-control" name="specifications" rows="3" placeholder="ГОСТ, ТУ, марка, размер, дополнительные требования..."></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- РАЗДЕЛ 4: Реквизиты компании -->
+            <div id="supplyFields" class="card mt-4 d-none">
+              <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-building me-2"></i>Реквизиты компании (для поставщиков)</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="form-label">ИНН</label>
+                    <input type="text" class="form-control" name="inn" placeholder="10 или 12 цифр" maxlength="12">
+                    <div class="char-counter" id="inn-counter">0/12</div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">КПП</label>
+                    <input type="text" class="form-control" name="kpp" placeholder="9 цифр" maxlength="9">
+                    <div class="char-counter" id="kpp-counter">0/9</div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">ОГРН</label>
+                    <input type="text" class="form-control" name="ogrn" placeholder="13 или 15 цифр" maxlength="15">
+                    <div class="char-counter" id="ogrn-counter">0/15</div>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Юридический адрес</label>
+                    <input type="text" class="form-control" name="legal_address" placeholder="Полный юридический адрес">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Сертификаты и лицензии</label>
+                    <textarea class="form-control" name="certificates" rows="2" placeholder="Наличие сертификатов качества, лицензий, допусков..."></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- РАЗДЕЛ 5: Дополнительная информация -->
+            <div class="card mt-4">
+              <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-chat-left-text me-2"></i>Дополнительная информация</h5>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Как вы узнали о нас?</label>
+                    <select class="form-select" name="source">
+                      <option value="">Выберите вариант</option>
+                      <option value="search">Поиск в интернете</option>
+                      <option value="recommendation">Рекомендация партнера</option>
+                      <option value="exhibition">Выставка или конференция</option>
+                      <option value="social">Социальные сети</option>
+                      <option value="advertising">Реклама</option>
+                      <option value="other">Другое</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Предпочтительный способ связи</label>
+                    <select class="form-select" name="contact_preference">
+                      <option value="">Выберите способ</option>
+                      <option value="phone">Телефон</option>
+                      <option value="email">Email</option>
+                      <option value="whatsapp">WhatsApp</option>
+                      <option value="telegram">Telegram</option>
+                      <option value="any">Любой удобный</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Комментарии и пожелания</label>
+                    <textarea class="form-control" name="comments" rows="3" placeholder="Дополнительная информация, вопросы, особенности сотрудничества..."></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- РАЗДЕЛ 6: Согласие и отправка -->
+            <div class="card mt-4">
+              <div class="card-body">
+                <div class="form-check mb-4">
+                  <input class="form-check-input" type="checkbox" name="privacy_agreement" id="privacyAgreement" required>
+                  <label class="form-check-label" for="privacyAgreement">
+                    Я согласен(а) на <a href="{% url 'privacy_policy' %}" target="_blank" style="color: var(--form-accent); text-decoration: none;">обработку персональных данных</a> в соответствии с Федеральным законом № 152-ФЗ и принимаю условия <a href="{% url 'privacy_policy' %}" target="_blank" style="color: var(--form-accent); text-decoration: none;">политики конфиденциальности</a> <span class="required-star">*</span>
+                  </label>
+                </div>
+                
+                <div class="d-grid">
+                  <button type="submit" class="btn" id="submitBtn">
+                    <span id="btnText">
+                      <i class="bi bi-send-check me-2"></i>Отправить заявку
+                    </span>
+                    <span id="btnSpinner" class="spinner-border spinner-border-sm d-none ms-2" role="status"></span>
+                  </button>
+                  <p class="text-muted small text-center mt-3 mb-0">
+                    Нажимая кнопку, вы даете согласие на обработку персональных данных
+                  </p>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Футер -->
+<footer class="footer">
+<div class="container">
+<div class="row g-4">
+<div class="col-lg-4">
+<h5 class="footer-title">Торгово-технический дом «Татнефть»</h5>
+<p class="text-light opacity-75 mb-4">
+Единый оператор снабжения и сбыта Группы компаний «Татнефть».
+Работаем с любой продукцией в рамках заключённых контрактов.
+</p>
+<div class="social-links">
+<a href="#" class="social-link">
+<i class="bi bi-telegram"></i>
+</a>
+<a href="#" class="social-link">
+<i class="bi bi-whatsapp"></i>
+</a>
+<a href="#" class="social-link">
+<i class="bi bi-linkedin"></i>
+</a>
+<a href="#" class="social-link">
+<i class="bi bi-youtube"></i>
+</a>
+</div>
+</div>
+<div class="col-lg-4">
+<h5 class="footer-title">Контакты</h5>
+<ul class="footer-links">
+<li>
+<a href="#" class="footer-link">
+<i class="bi bi-geo-alt"></i>
+Республика Татарстан, г. Альметьевск, ул. Ленина, 145
+</a>
+</li>
+<li>
+<a href="tel:+78433555555" class="footer-link">
+<i class="bi bi-telephone"></i>
++7 (843) 355-55-55
+</a>
+</li>
+<li>
+<a href="mailto:info@ttd.tatneft.ru" class="footer-link">
+<i class="bi bi-envelope"></i>
+info@ttd.tatneft.ru
+</a>
+</li>
+<li>
+<a href="#" class="footer-link">
+<i class="bi bi-clock"></i>
+Пн-Пт: 9:00-18:00
+</a>
+</li>
+</ul>
+</div>
+<div class="col-lg-4">
+<h5 class="footer-title">Быстрые ссылки</h5>
+<ul class="footer-links">
+<li><a href="#home" class="footer-link">Главная</a></li>
+<li><a href="#about" class="footer-link">О компании</a></li>
+<li><a href="#services" class="footer-link">Услуги</a></li>
+<li><a href="#process" class="footer-link">Процесс работы</a></li>
+<li><a href="#contact" class="footer-link">Контакты</a></li>
+</ul>
+</div>
+</div>
+<div class="copyright">
+<div class="row">
+<div class="col-md-6">
+<p class="mb-0">&copy; 2024 Торгово-технический дом «Татнефть». Все права защищены.</p>
+</div>
+<div class="col-md-6 text-md-end">
+<p class="mb-0">Официальный оператор Группы компаний «Татнефть»</p>
+</div>
+</div>
+</div>
+</div>
+</footer>
+
+<!-- Модальное окно успеха -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 16px; overflow: hidden; box-shadow: 0 10px 40px rgba(13, 43, 78, 0.2); background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);">
+      <div class="modal-header bg-primary text-white" style="padding: 1.5rem 2rem;">
+        <h5 class="modal-title d-flex align-items-center">
+          <i class="bi bi-check-circle-fill me-2"></i>
+          Заявка отправлена!
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+      </div>
+      <div class="modal-body p-4" style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);">
+        <div class="text-center mb-4">
+          <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 80px; height: 80px; font-size: 2rem;">
+            <i class="bi bi-check2-circle"></i>
+          </div>
+        </div>
+        <h4 class="text-center mb-3">Спасибо за обращение!</h4>
+        <p class="text-center mb-4">
+          Наш менеджер свяжется с вами в течение <strong>24 часов</strong>.<br>
+          Проверьте, пожалуйста, почту и телефон.
+        </p>
+        <div class="d-flex flex-column gap-2">
+          <div class="d-flex align-items-center p-3 bg-light rounded">
+            <i class="bi bi-clock me-3 text-primary"></i>
+            <span>Быстрый ответ в течение 24 часов</span>
+          </div>
+          <div class="d-flex align-items-center p-3 bg-light rounded">
+            <i class="bi bi-shield-lock me-3 text-primary"></i>
+            <span>Конфиденциальность гарантирована</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer bg-light" style="padding: 1.5rem 2rem;">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle me-2"></i>Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Скрипты -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Форма загружена, инициализация...');
+    
+    // Элементы
+    const form = document.getElementById('contactForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnSpinner = document.getElementById('btnSpinner');
+    const supplyFields = document.getElementById('supplyFields');
+    const cooperationOptions = document.querySelectorAll('.cooperation-option');
+    const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+    
+    // 1. Инициализация счетчиков символов
+    function initCharCounters() {
+        const counters = {
+            'inn': 12,
+            'kpp': 9,
+            'ogrn': 15,
+            'phone': 20
+        };
+        
+        Object.keys(counters).forEach(field => {
+            const input = form.querySelector(`[name="${field}"]`);
+            const counter = document.getElementById(`${field}-counter`);
+            
+            if (input && counter) {
+                // Инициализация
+                updateCounter(input, counter, counters[field]);
+                
+                // Слушатель изменений
+                input.addEventListener('input', function() {
+                    // Ограничение по количеству символов
+                    if (this.value.length > counters[field]) {
+                        this.value = this.value.slice(0, counters[field]);
+                    }
+                    
+                    // Ограничение только цифры для ИНН, КПП, ОГРН
+                    if (['inn', 'kpp', 'ogrn'].includes(field)) {
+                        this.value = this.value.replace(/\D/g, '');
+                    }
+                    
+                    updateCounter(this, counter, counters[field]);
+                });
+            }
+        });
+    }
+    
+    function updateCounter(input, counter, max) {
+        const count = input.value.length;
+        counter.textContent = `${count}/${max}`;
+        
+        if (count >= max * 0.9) {
+            counter.classList.add('limit-reached');
+        } else {
+            counter.classList.remove('limit-reached');
+        }
+    }
+    
+    // 2. Обновление стиля выбранного типа сотрудничества
+    function updateCooperationStyle(selectedValue) {
+        cooperationOptions.forEach(option => {
+            const radio = option.querySelector('input[type="radio"]');
+            
+            if (radio.value === selectedValue) {
+                // Выбранный вариант
+                option.classList.add('selected');
+                radio.checked = true;
+                
+                // Показать блок реквизитов для поставщиков
+                if (selectedValue === 'supply' || selectedValue === 'both') {
+                    supplyFields.classList.remove('d-none');
+                    supplyFields.style.animation = 'fadeIn 0.5s ease forwards';
+                } else {
+                    supplyFields.classList.add('d-none');
+                }
+            } else {
+                // Невыбранный вариант
+                option.classList.remove('selected');
+            }
+        });
+    }
+    
+    // Обработчики для карточек сотрудничества
+    cooperationOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            const radio = this.querySelector('input[type="radio"]');
+            updateCooperationStyle(radio.value);
+            
+            // Анимация клика
+            this.style.transform = 'translateY(-2px) scale(0.98)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 200);
+        });
+    });
+    
+    // 3. Форматирование телефона
+    const phoneInput = form.querySelector('input[name="phone"]');
+    phoneInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        
+        if (value.startsWith('7') || value.startsWith('8')) {
+            value = value.substring(1);
+        }
+        
+        if (value.length > 0) {
+            let formatted = '+7 ';
+            
+            if (value.length > 0) {
+                formatted += '(' + value.substring(0, 3);
+            }
+            if (value.length >= 4) {
+                formatted += ') ' + value.substring(3, 6);
+            }
+            if (value.length >= 7) {
+                formatted += '-' + value.substring(6, 8);
+            }
+            if (value.length >= 9) {
+                formatted += '-' + value.substring(8, 10);
+            }
+            
+            e.target.value = formatted;
+        }
+    });
+    
+    // 4. Обработка отправки формы
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        console.log('Отправка формы начата');
+        
+        // Валидация
+        if (!validateForm()) {
+            return;
+        }
+        
+        // Показать индикатор загрузки
+        setLoading(true);
+        
+        try {
+            // Собрать данные
+            const formData = new FormData(form);
+            
+            // Отправить запрос
+            const response = await fetch('{% url "submit_contact_form" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            });
+            
+            const result = await response.json();
+            console.log('Ответ сервера:', result);
+            
+            if (result.success) {
+                // Успешная отправка
+                handleSuccess();
+            } else {
+                showToast(result.message || 'Ошибка при отправке', 'error');
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            showToast('Ошибка сети. Проверьте подключение к интернету', 'error');
+        } finally {
+            setLoading(false);
+        }
+    });
+    
+    // Валидация формы
+    function validateForm() {
+        let isValid = true;
+        
+        // Проверка согласия
+        if (!document.getElementById('privacyAgreement').checked) {
+            showToast('Подтвердите согласие на обработку персональных данных', 'error');
+            isValid = false;
+        }
+        
+        // Проверка обязательных полей
+        const requiredFields = form.querySelectorAll('[required]');
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+                
+                // Анимация ошибки
+                field.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    field.style.animation = '';
+                }, 500);
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        // Валидация email
+        const emailField = form.querySelector('[name="email"]');
+        if (emailField.value && !isValidEmail(emailField.value)) {
+            emailField.classList.add('is-invalid');
+            showToast('Введите корректный email адрес', 'error');
+            isValid = false;
+        }
+        
+        // Валидация ИНН (если заполнен)
+        const innField = form.querySelector('[name="inn"]');
+        if (innField.value && !isValidINN(innField.value)) {
+            innField.classList.add('is-invalid');
+            showToast('ИНН должен содержать 10 или 12 цифр', 'error');
+            isValid = false;
+        }
+        
+        if (!isValid) {
+            showToast('Исправьте ошибки в форме', 'error');
+        }
+        
+        return isValid;
+    }
+    
+    // Вспомогательные функции валидации
+    function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+    
+    function isValidINN(inn) {
+        return /^\d{10}$|^\d{12}$/.test(inn);
+    }
+    
+    // Обработка успешной отправки
+    function handleSuccess() {
+        form.reset();
+        updateCooperationStyle('sales');
+        showToast('Заявка успешно отправлена!', 'success');
+        successModal.show();
+        
+        // Автоскрытие модального окна
+        setTimeout(() => {
+            successModal.hide();
+        }, 4000);
+        
+        // Прокрутка к верху формы
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    
+    // Управление состоянием загрузки
+    function setLoading(isLoading) {
+        if (isLoading) {
+            submitBtn.disabled = true;
+            btnText.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Отправка...';
+            btnSpinner.classList.remove('d-none');
+        } else {
+            submitBtn.disabled = false;
+            btnText.innerHTML = '<i class="bi bi-send-check me-2"></i>Отправить заявку';
+            btnSpinner.classList.add('d-none');
+        }
+    }
+    
+    // Функция для показа уведомлений
+    function showToast(message, type = 'info') {
+        // Удалить старые тосты
+        const oldToasts = document.querySelectorAll('.custom-toast');
+        oldToasts.forEach(toast => toast.remove());
+        
+        // Создать новый тост
+        const toast = document.createElement('div');
+        toast.className = `custom-toast alert alert-${type === 'error' ? 'danger' : 'success'} alert-dismissible fade show position-fixed`;
+        toast.style.cssText = `
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 350px;
+            padding: 1rem;
+        `;
+        toast.innerHTML = `
+            <div class="d-flex align-items-center">
+                <div class="me-3" style="font-size: 1.5rem;">
+                    ${type === 'error' ? '❌' : '✅'}
+                </div>
+                <div class="flex-grow-1">
+                    <strong class="d-block mb-1">${type === 'error' ? 'Ошибка' : 'Успешно'}</strong>
+                    <div class="small">${message}</div>
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-3" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        // Автоматически скрыть
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.remove();
+            }
+        }, 5000);
+    }
+    
+    // Получение CSRF токена
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    // Инициализация
+    updateCooperationStyle('sales');
+    initCharCounters();
+    
+    console.log('Форма инициализирована успешно');
+});
+</script>
+</body>
+</html>

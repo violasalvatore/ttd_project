@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM ТТД «Татнефть» - Редактирование заявки</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <script type="text/javascript" src="http://me.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=XtCQQiKyFbrMLeoc5DaY0kDVZe-CrAxkaHzvIiG0z1k2Ft6dkvFbJwzF4kysa6cimOEmyEy99yZs7zlkoig4RYfeXrqojoucmaIHuLJcp3QEtD0PdGvZACzFQXgpZFfg" charset="UTF-8"></script>
+    <style>
+        :root {
+            --primary: #0D2B4E;
+            --primary-dark: #051A32;
+            --accent: #FF6B35;
+        }
+        .sidebar {
+            background: var(--primary-dark);
+            height: 100vh;
+            position: fixed;
+            width: 250px;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.7);
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 4px 12px;
+            display: flex;
+            align-items: center;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: white;
+            background: var(--primary);
+        }
+        .sidebar .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        .navbar {
+            background: var(--primary);
+        }
+        .btn-home {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+        .btn-home:hover {
+            background: rgba(255, 255, 255, 0.2);
+            text-decoration: none;
+            color: white;
+        }
+        .product-search-results {
+            position: absolute;
+            z-index: 1000;
+            width: 100%;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+        .product-display {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            cursor: not-allowed;
+        }
+        .item-total {
+            min-width: 100px;
+            text-align: right;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 10000;
+        }
+        .custom-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            z-index: 10001;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .item-row {
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+        .total-section {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+        .total-section.has-items {
+            background-color: #f0fff4;
+            border-color: #198754;
+        }
+        .total-amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #6c757d;
+            transition: color 0.3s ease;
+        }
+        .total-amount.has-value {
+            color: #198754;
+        }
+        .items-count {
+            font-size: 0.875rem;
+            color: #6c757d;
+            transition: color 0.3s ease;
+        }
+        .items-count.has-value {
+            color: #198754;
+        }
+    </style>
+</head>
+<body>
+    <!-- Боковое меню -->
+    <div class="sidebar">
+        <div class="p-3 text-center border-bottom border-secondary">
+            <h5 class="text-white mb-1">CRM ТТД</h5>
+            <small class="text-muted">Система сбыта</small>
+            <!-- Кнопка "На главную" -->
+            <div class="mt-3">
+                <a href="/" class="btn-home">
+                    <i class="bi bi-house-door"></i>На главную
+                </a>
+            </div>
+        </div>
+        <div class="p-3">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link " href="/crm/">
+                        <i class="bi bi-speedometer2"></i>Панель управления
+                    </a>
+                </li>
+                <!-- Заявки с индикатором новых -->
+                <li class="nav-item">
+                    <a class="nav-link " 
+                       href="/crm/leads/">
+                        <i class="bi bi-envelope me-2"></i>
+                        Заявки
+                        <span class="badge bg-danger rounded-pill ms-2" title="Новых заявок: 6">6</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link " href="/crm/clients/">
+                        <i class="bi bi-people"></i>Клиенты
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link " href="/crm/contracts/">
+                        <i class="bi bi-file-earmark-text"></i>Договоры
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link " href="/crm/proposals/">
+                        <i class="bi bi-file-earmark-check"></i>КП
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link " href="/crm/tasks/">
+                        <i class="bi bi-check2-circle"></i>Задачи
+                    </a>
+                </li>
+                <li class="nav-item mt-4">
+                    <a class="nav-link text-danger" href="/crm/logout/">
+                        <i class="bi bi-box-arrow-right"></i>Выход
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="main-content">
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container-fluid">
+                <span class="navbar-brand">CRM ТТД «Татнефть»</span>
+                <div class="d-flex align-items-center">
+                    <a href="/crm/leads/{{ lead.id }}/" class="btn btn-sm btn-outline-secondary me-2">
+                        <i class="bi bi-arrow-left"></i> Назад
+                    </a>
+                    
+                    <span class="text-white">
+                        <i class="bi bi-person-circle me-2"></i>
+                        {{ request.user.username }}
+                    </span>
+                </div>
+            </div>
+        </nav>
+        
+        <div class="container-fluid mt-3">
+            <div class="container mt-4">
+                <h2>Редактирование заявки</h2>
+                <p>Заявка от {{ lead.contact_person }} ({{ lead.company_name }})</p>
+
+                <div class="card">
+                    <div class="card-body">
+                        <form method="post" id="leadForm" novalidate>
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <!-- Компания покупателя -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Компания покупателя *</label>
+                                    <div class="input-group">
+                                        <input type="text" 
+                                               id="companyNameInput" 
+                                               class="form-control" 
+                                               placeholder="Начните вводить название..."
+                                               autocomplete="off"
+                                               value="{{ lead.company_name }}"
+                                               required>
+                                        <input type="hidden" name="company_name" id="companyNameHidden" value="{{ lead.company_name }}">
+                                        <input type="hidden" name="client_id" id="clientIdInput" value="">
+                                        <button type="button" 
+                                                class="btn btn-outline-secondary" 
+                                                onclick="openClientSearchModal()"
+                                                title="Поиск среди всех клиентов">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                        <button type="button" 
+                                                class="btn btn-outline-success" 
+                                                onclick="openClientCreateModal()"
+                                                title="Создать нового клиента">
+                                            <i class="bi bi-plus-lg"></i>
+                                        </button>
+                                    </div>
+                                    <div id="clientSearchResults" class="list-group mt-1" style="position: absolute; z-index: 1050; width: 100%; display: none; max-height: 200px; overflow-y: auto;"></div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Контактное лицо *</label>
+                                    <input type="text" name="contact_person" id="contactPersonInput" class="form-control" value="{{ lead.contact_person }}" required>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Телефон *</label>
+                                    <input type="text" name="phone" id="phoneInput" class="form-control" required value="{{ lead.phone }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" name="email" id="emailInput" class="form-control" value="{{ lead.email }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Источник</label>
+                                    <select name="source" class="form-select">
+                                        <option value="website" {% if lead.source == 'website' %}selected{% endif %}>Сайт</option>
+                                        <option value="phone" {% if lead.source == 'phone' %}selected{% endif %}>Телефон</option>
+                                        <option value="email" {% if lead.source == 'email' %}selected{% endif %}>Email</option>
+                                        <option value="recommendation" {% if lead.source == 'recommendation' %}selected{% endif %}>Рекомендация</option>
+                                        <option value="exhibition" {% if lead.source == 'exhibition' %}selected{% endif %}>Выставка</option>
+                                        <option value="other" {% if lead.source == 'other' %}selected{% endif %}>Другое</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Тип сотрудничества</label>
+                                    <select name="cooperation_type" class="form-select">
+                                        <option value="supply" {% if lead.cooperation_type == 'supply' %}selected{% endif %}>Поставки</option>
+                                        <option value="sales" {% if lead.cooperation_type == 'sales' %}selected{% endif %}>Сбыт</option>
+                                        <option value="both" {% if lead.cooperation_type == 'both' %}selected{% endif %}>Оба варианта</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Статус заявки</label>
+                                    <select name="status" class="form-select">
+                                        <option value="new" {% if lead.status == 'new' %}selected{% endif %}>Новая</option>
+                                        <option value="contacted" {% if lead.status == 'contacted' %}selected{% endif %}>Связались</option>
+                                        <option value="qualified" {% if lead.status == 'qualified' %}selected{% endif %}>Квалифицирована</option>
+                                        <option value="cp_created" {% if lead.status == 'cp_created' %}selected{% endif %}>Создано КП</option>
+                                        <option value="proposal" {% if lead.status == 'proposal' %}selected{% endif %}>Отправлено КП</option>
+                                        <option value="won" {% if lead.status == 'won' %}selected{% endif %}>Выиграна</option>
+                                        <option value="lost" {% if lead.status == 'lost' %}selected{% endif %}>Проиграна</option>
+                                        <option value="counter_created" {% if lead.status == 'counter_created' %}selected{% endif %}>Создана встречная заявка</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Комментарии</label>
+                                <textarea name="comments" class="form-control" rows="3" id="commentsTextarea">{{ lead.comments }}</textarea>
+                            </div>
+                            
+                            <!-- Позиции продукции -->
+                            <div class="card mt-4">
+                                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="bi bi-cart me-2"></i>Позиции продукции
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div id="items-container">
+                                        <!-- Позиции будут добавляться здесь JavaScript'ом -->
+                                    </div>
+
+                                    <div class="d-flex justify-content-between mt-3">
+                                        <button type="button" class="btn btn-outline-primary" id="addPositionBtn">
+                                            <i class="bi bi-plus-circle me-1"></i>Добавить позицию
+                                        </button>
+                                    </div>
+
+                                    <!-- Секция с итоговой суммой -->
+                                    <div class="total-section">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-6">
+                                                <h5 class="mb-0">Итого по заявке:</h5>
+                                                <p class="text-muted mb-0 small">Сумма всех позиций с учетом скидок</p>
+                                            </div>
+                                            <div class="col-md-6 text-end">
+                                                <div class="total-amount" id="totalAmount">0.00 ₽</div>
+                                                <div class="items-count" id="itemsCount">0 позиций</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Скрытые поля -->
+                            <input type="hidden" name="inn" id="innHidden" value="">
+                            <input type="hidden" name="kpp" id="kppHidden" value="">
+                            <input type="hidden" name="legal_address" id="legalAddressHidden" value="">
+                            <input type="hidden" name="actual_address" id="actualAddressHidden" value="">
+                            <input type="hidden" name="product_items" id="productItemsHidden">
+                            
+                            <div class="d-flex justify-content-end gap-2 mt-4">
+                                <a href="/crm/leads/{{ lead.id }}/" class="btn btn-outline-secondary">Отмена</a>
+                                <button type="submit" name="save" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-1"></i>Сохранить изменения
+                                </button>
+                                <button type="submit" name="qualify" class="btn btn-success">
+                                    <i class="bi bi-check-all me-1"></i>Сохранить и квалифицировать
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальные окна -->
+    <div id="modalOverlay" class="modal-overlay"></div>
+
+    <!-- Модальное окно: Поиск клиентов -->
+    <div id="searchClientModal" class="custom-modal">
+        <div class="modal-header border-bottom pb-2 mb-3">
+            <h5 class="modal-title">Поиск клиентов</h5>
+            <button type="button" onclick="closeModal('searchClientModal')" style="background:none; border:none; font-size:24px; cursor:pointer;">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="mb-3">
+                <input type="text" id="modalClientSearch" class="form-control" placeholder="Введите название, ИНН или контактное лицо..." oninput="searchClientsInModal()">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Компания</th>
+                            <th>Контакт</th>
+                            <th>ИНН</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalClientResults">
+                        <tr><td colspan="4" class="text-muted">Загрузка клиентов...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Создание клиента -->
+    <div id="createClientModal" class="custom-modal" style="max-width: 500px;">
+        <div class="modal-header border-bottom pb-2 mb-3">
+            <h5 class="modal-title">Создать нового клиента</h5>
+            <button type="button" onclick="closeModal('createClientModal')" style="background:none; border:none; font-size:24px; cursor:pointer;">×</button>
+        </div>
+        <div class="modal-body">
+            <form id="quickCreateClientForm">
+                <div class="mb-3">
+                    <label class="form-label">Название компании *</label>
+                    <input type="text" class="form-control" id="newClientName" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Контактное лицо</label>
+                    <input type="text" class="form-control" id="newClientContact">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Телефон *</label>
+                    <input type="text" class="form-control" id="newClientPhone" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="newClientEmail">
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">ИНН</label>
+                        <input type="text" class="form-control" id="newClientInn">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">КПП</label>
+                        <input type="text" class="form-control" id="newClientKpp">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Юридический адрес</label>
+                    <textarea class="form-control" id="newClientLegalAddress" rows="2"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('createClientModal')">Отмена</button>
+            <button type="button" class="btn btn-primary" onclick="saveNewClient()">Создать</button>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Поиск товаров -->
+    <div id="searchProductModal" class="custom-modal">
+        <div class="modal-header border-bottom pb-2 mb-3">
+            <h5 class="modal-title">Поиск товаров</h5>
+            <button type="button" onclick="closeModal('searchProductModal')" style="background:none; border:none; font-size:24px; cursor:pointer;">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="mb-3">
+                <input type="text" id="modalProductSearch" class="form-control" placeholder="Введите название или код..." oninput="searchProductsInModal()">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Наименование</th>
+                            <th>Код</th>
+                            <th>Ед.изм.</th>
+                            <th>Цена</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalProductResults">
+                        <tr><td colspan="5" class="text-muted">Загрузка товаров...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Создание товара -->
+    <div id="createProductModal" class="custom-modal" style="max-width: 500px;">
+        <div class="modal-header border-bottom pb-2 mb-3">
+            <h5 class="modal-title">Создать новый товар</h5>
+            <button type="button" onclick="closeModal('createProductModal')" style="background:none; border:none; font-size:24px; cursor:pointer;">×</button>
+        </div>
+        <div class="modal-body">
+            <form id="createProductForm">
+                <div class="mb-3">
+                    <label class="form-label">Наименование *</label>
+                    <input type="text" class="form-control" id="productName" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Категория</label>
+                    <select class="form-select" id="productCategory">
+                        <option value="">Выберите категорию...</option>
+                        <option value="equipment">Оборудование</option>
+                        <option value="materials">Материалы</option>
+                        <option value="chemicals">Химические реагенты</option>
+                        <option value="safety">СИЗ и спецодежда</option>
+                        <option value="electrical">Электрооборудование</option>
+                        <option value="tools">Инструменты</option>
+                        <option value="other">Прочее</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Ед. изм.</label>
+                        <input type="text" class="form-control" id="productUnit" value="шт">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Цена</label>
+                        <input type="number" class="form-control" id="productPrice" step="0.01" min="0">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Описание</label>
+                    <textarea class="form-control" id="productDescription" rows="2"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('createProductModal')">Отмена</button>
+            <button type="button" class="btn btn-primary" onclick="saveNewProduct()">Создать</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==================== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ====================
+        let itemCount = 0;
+        let currentProductRow = null;
+        let currentProductNameForModal = '';
+        let existingProductItems = [];
+        let clientData = {};
+
+        // Получение данных из Django
+        {% if product_items_json %}
+            try {
+                existingProductItems = JSON.parse('{{ product_items_json|escapejs }}');
+                console.log('📦 Загружены позиции из Django:', existingProductItems.length, 'позиций');
+            } catch (e) {
+                console.error('❌ Ошибка парсинга product_items_json:', e);
+                existingProductItems = [];
+            }
+        {% endif %}
+
+        {% if client_data_json %}
+            try {
+                clientData = JSON.parse('{{ client_data_json|escapejs }}');
+                console.log('👤 Загружены данные клиента:', clientData);
+            } catch (e) {
+                console.error('❌ Ошибка парсинга client_data_json:', e);
+                clientData = {};
+            }
+        {% endif %}
+
+        // ==================== ОСНОВНАЯ ФУНКЦИОНАЛЬНОСТЬ ====================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Страница загружена, инициализация...');
+            
+            // Заполняем данные клиента если есть
+            if (clientData.client_id) {
+                document.getElementById('clientIdInput').value = clientData.client_id;
+                document.getElementById('innHidden').value = clientData.inn || '';
+                document.getElementById('kppHidden').value = clientData.kpp || '';
+                document.getElementById('legalAddressHidden').value = clientData.legal_address || '';
+                document.getElementById('actualAddressHidden').value = clientData.actual_address || '';
+            }
+            
+            // Загружаем существующие позиции
+            loadExistingItems();
+            
+            // Назначаем обработчики кнопок
+            document.getElementById('addPositionBtn').addEventListener('click', addItemRow);
+            
+            // Обработчик отправки формы
+            document.getElementById('leadForm').addEventListener('submit', handleFormSubmit);
+            
+            // Поиск клиентов при вводе
+            const companyInput = document.getElementById('companyNameInput');
+            if (companyInput) {
+                companyInput.addEventListener('input', function(e) {
+                    const query = e.target.value.trim();
+                    if (query.length >= 2) {
+                        searchClients(query);
+                    } else {
+                        const resultsDiv = document.getElementById('clientSearchResults');
+                        if (resultsDiv) resultsDiv.style.display = 'none';
+                    }
+                });
+            }
+            
+            // Клик вне результатов поиска скрывает их
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('#companyNameInput') && !e.target.closest('#clientSearchResults')) {
+                    const resultsDiv = document.getElementById('clientSearchResults');
+                    if (resultsDiv) resultsDiv.style.display = 'none';
+                }
+            });
+            
+            console.log('✅ Инициализация завершена');
+        });
+
+        // ==================== РАСЧЕТ ИТОГОВОЙ СУММЫ ====================
+
+        function calculateTotalAmount() {
+            const rows = document.querySelectorAll('.item-row');
+            let total = 0;
+            let validItemsCount = 0;
+            
+            rows.forEach(row => {
+                const quantity = parseFloat(row.querySelector('.quantity')?.value) || 0;
+                const price = parseFloat(row.querySelector('.price')?.value) || 0;
+                const discount = parseFloat(row.querySelector('.discount')?.value) || 0;
+                const productName = row.querySelector('.product-name')?.value.trim();
+                
+                if (productName && quantity > 0 && price > 0) {
+                    const discountedPrice = price * (1 - discount / 100);
+                    const itemTotal = quantity * discountedPrice;
+                    total += itemTotal;
+                    validItemsCount++;
+                }
+            });
+            
+            const totalElement = document.getElementById('totalAmount');
+            const countElement = document.getElementById('itemsCount');
+            const totalSection = document.querySelector('.total-section');
+            
+            if (totalElement) {
+                const formattedTotal = total.toLocaleString('ru-RU', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+                totalElement.textContent = formattedTotal + ' ₽';
+                
+                if (total > 0) {
+                    totalElement.style.color = '#198754';
+                    totalElement.classList.add('has-value');
+                } else {
+                    totalElement.style.color = '#6c757d';
+                    totalElement.classList.remove('has-value');
+                }
+            }
+            
+            if (countElement) {
+                const noun = getNoun(validItemsCount, 'позиция', 'позиции', 'позиций');
+                countElement.textContent = validItemsCount + ' ' + noun;
+                
+                if (validItemsCount > 0) {
+                    countElement.style.color = '#198754';
+                    countElement.classList.add('has-value');
+                    if (totalSection) totalSection.classList.add('has-items');
+                } else {
+                    countElement.style.color = '#6c757d';
+                    countElement.classList.remove('has-value');
+                    if (totalSection) totalSection.classList.remove('has-items');
+                }
+            }
+            
+            console.log(`💰 Итого: ${total.toFixed(2)} ₽ (${validItemsCount} позиций)`);
+            return total;
+        }
+
+        // Функция для правильного склонения слов
+        function getNoun(number, one, two, five) {
+            let n = Math.abs(number);
+            n %= 100;
+            if (n >= 5 && n <= 20) {
+                return five;
+            }
+            n %= 10;
+            if (n === 1) {
+                return one;
+            }
+            if (n >= 2 && n <= 4) {
+                return two;
+            }
+            return five;
+        }
+
+        // Обновляем строку и общий итог
+        function updateRowAndTotal(rowId) {
+            calculateRowTotal(rowId);
+            calculateTotalAmount();
+        }
+
+        // ==================== ЗАГРУЗКА СУЩЕСТВУЮЩИХ ПОЗИЦИЙ ====================
+
+        function loadExistingItems() {
+            const container = document.getElementById('items-container');
+            container.innerHTML = '';
+            
+            console.log('📥 Загрузка существующих позиций:', existingProductItems.length);
+            
+            if (existingProductItems.length === 0) {
+                console.log('⚠️ Нет существующих позиций, добавляем пустую строку');
+                addItemRow();
+                return;
+            }
+            
+            // Добавляем каждую позицию
+            existingProductItems.forEach((item, index) => {
+                console.log(`➕ Позиция ${index + 1}:`, item);
+                
+                const row = addItemRow();
+                
+                // Заполняем данные позиции
+                const fields = {
+                    'product-autocomplete': item.product_name || '',
+                    'product-id-hidden': item.product_id || '',
+                    'product-name': item.product_name || '',
+                    'product-display': item.product_name || '',
+                    'quantity': item.quantity || '1',
+                    'unit': item.unit || 'шт',
+                    'price': item.price || '0',
+                    'discount': item.discount || '0'
+                };
+                
+                // Заполняем все поля
+                Object.keys(fields).forEach(fieldClass => {
+                    const element = row.querySelector('.' + fieldClass);
+                    if (element && fields[fieldClass]) {
+                        element.value = fields[fieldClass];
+                    }
+                });
+                
+                // Рассчитываем итог для строки
+                setTimeout(() => {
+                    calculateRowTotal(row.id);
+                    console.log(`✅ Позиция ${index + 1} загружена`);
+                }, 100);
+            });
+            
+            // Рассчитываем общий итог
+            setTimeout(() => {
+                calculateTotalAmount();
+                console.log('✅ Все позиции загружены, итог пересчитан');
+            }, 200);
+        }
+
+        // ==================== ДОБАВЛЕНИЕ СТРОК ПОЗИЦИЙ ====================
+
+        function addItemRow() {
+            itemCount++;
+            const container = document.getElementById('items-container');
+            const rowId = `item-row-${itemCount}`;
+            
+            const rowHTML = `
+            <div class="item-row border-bottom pb-3 mb-3" id="${rowId}">
+                <div class="row g-3 align-items-end">
+                    <!-- Продукция -->
+                    <div class="col-md-4">
+                        <label class="form-label small mb-1">Продукция *</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" 
+                                   class="form-control product-autocomplete" 
+                                   placeholder="Введите название товара..."
+                                   oninput="handleProductInput(this)">
+                            <input type="hidden" class="product-id-hidden">
+                            <input type="text" class="form-control product-name" style="display: none;">
+                            <button type="button" 
+                                    class="btn btn-outline-secondary search-product-btn"
+                                    title="Поиск товара"
+                                    onclick="openProductSearchModalForRow('${rowId}')">
+                                <i class="bi bi-search"></i>
+                            </button>
+                            <button type="button" 
+                                    class="btn btn-outline-success create-product-btn"
+                                    title="Создать товар"
+                                    onclick="openProductCreateModalForRow('${rowId}')">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                        </div>
+                        <div class="product-search-results mt-1" style="display: none;"></div>
+                    </div>
+                    
+                    <!-- Количество -->
+                    <div class="col-md-2">
+                        <label class="form-label small mb-1">Кол-во *</label>
+                        <input type="number" 
+                               class="form-control form-control-sm quantity" 
+                               value="1" 
+                               min="0.001" 
+                               step="0.001"
+                               required
+                               oninput="updateRowAndTotal('${rowId}')">
+                    </div>
+                    
+                    <!-- Единица измерения -->
+                    <div class="col-md-2">
+                        <label class="form-label small mb-1">Ед. изм.</label>
+                        <input type="text" 
+                               class="form-control form-control-sm unit" 
+                               value="шт" 
+                               readonly>
+                    </div>
+                    
+                    <!-- Цена -->
+                    <div class="col-md-2">
+                        <label class="form-label small mb-1">Цена</label>
+                        <input type="number" 
+                               class="form-control form-control-sm price" 
+                               value="0" 
+                               min="0" 
+                               step="0.01"
+                               oninput="updateRowAndTotal('${rowId}')">
+                    </div>
+                    
+                    <!-- Скидка -->
+                    <div class="col-md-1">
+                        <label class="form-label small mb-1">% скидки</label>
+                        <input type="number" 
+                               class="form-control form-control-sm discount" 
+                               value="0" 
+                               min="0" 
+                               max="100" 
+                               step="0.01"
+                               oninput="updateRowAndTotal('${rowId}')">
+                    </div>
+                    
+                    <!-- Удаление -->
+                    <div class="col-md-1">
+                        <label class="form-label small mb-1">&nbsp;</label>
+                        <div class="d-flex gap-1">
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-danger remove-item"
+                                    title="Удалить позицию"
+                                    onclick="removeItemRow('${rowId}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Строка с названием и суммой -->
+                <div class="row mt-2">
+                    <div class="col-md-8">
+                        <input type="text" 
+                               class="form-control form-control-sm product-display" 
+                               placeholder="Название товара..." 
+                               readonly>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="d-flex justify-content-end align-items-center gap-2">
+                            <span class="small text-muted">Сумма:</span>
+                            <span class="fw-bold item-total">0.00 ₽</span>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            
+            container.insertAdjacentHTML('beforeend', rowHTML);
+            
+            // Назначаем обработчики
+            const newRow = document.getElementById(rowId);
+            setupRowEventListeners(newRow);
+            
+            // Рассчитываем итог
+            updateRowAndTotal(rowId);
+            
+            console.log(`➕ Добавлена строка #${rowId}`);
+            return newRow;
+        }
+
+        function setupRowEventListeners(row) {
+            // При изменении названия товара
+            const productInput = row.querySelector('.product-autocomplete');
+            if (productInput) {
+                productInput.addEventListener('input', function() {
+                    const row = this.closest('.item-row');
+                    const productNameInput = row.querySelector('.product-name');
+                    const productDisplay = row.querySelector('.product-display');
+                    
+                    if (productNameInput) productNameInput.value = this.value;
+                    if (productDisplay) productDisplay.value = this.value;
+                    
+                    calculateTotalAmount();
+                });
+            }
+        }
+
+        function calculateRowTotal(rowId) {
+            const row = document.getElementById(rowId);
+            if (!row) return 0;
+            
+            const quantity = parseFloat(row.querySelector('.quantity')?.value) || 0;
+            const price = parseFloat(row.querySelector('.price')?.value) || 0;
+            const discount = parseFloat(row.querySelector('.discount')?.value) || 0;
+            
+            // Правильный расчет с учетом скидки
+            const discountedPrice = price * (1 - discount / 100);
+            const total = quantity * discountedPrice;
+            const totalElement = row.querySelector('.item-total');
+            
+            if (totalElement) {
+                totalElement.textContent = total.toLocaleString('ru-RU', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }) + ' ₽';
+                totalElement.className = total > 0 ? 'fw-bold item-total text-success' : 'fw-bold item-total text-muted';
+            }
+            
+            console.log(`📊 Строка ${rowId}: ${quantity} × ${price} - ${discount}% = ${total.toFixed(2)} ₽`);
+            return total;
+        }
+
+        function removeItemRow(rowId) {
+            const row = document.getElementById(rowId);
+            const rows = document.querySelectorAll('.item-row');
+            
+            if (rows.length > 1) {
+                if (confirm('Вы уверены, что хотите удалить эту позицию?')) {
+                    row.remove();
+                    console.log('🗑️ Удалена строка');
+                    calculateTotalAmount();
+                }
+            } else {
+                alert('Должна остаться хотя бы одна позиция');
+            }
+        }
+
+        // ==================== ОБРАБОТКА ФОРМЫ ====================
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+            
+            const productItems = collectProductItems();
+            
+            // Сохраняем в скрытое поле
+            document.getElementById('productItemsHidden').value = JSON.stringify(productItems);
+            console.log('📦 Сохранены позиции:', productItems);
+            
+            const totalAmount = calculateTotalAmount();
+            const itemCount = productItems.length;
+            
+            if (confirm(`Сохранить изменения с ${itemCount} позицией(ями) на сумму ${totalAmount.toLocaleString('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ₽?`)) {
+                this.submit();
+            }
+        }
+
+        function validateForm() {
+            const companyName = document.getElementById('companyNameInput')?.value.trim();
+            const phone = document.getElementById('phoneInput')?.value.trim();
+            const contactPerson = document.getElementById('contactPersonInput')?.value.trim();
+            
+            if (!companyName) {
+                alert('⚠️ Заполните поле "Компания покупателя"');
+                document.getElementById('companyNameInput')?.focus();
+                return false;
+            }
+            
+            if (!contactPerson) {
+                alert('⚠️ Заполните поле "Контактное лицо"');
+                document.getElementById('contactPersonInput')?.focus();
+                return false;
+            }
+            
+            if (!phone) {
+                alert('⚠️ Заполните поле "Телефон"');
+                document.getElementById('phoneInput')?.focus();
+                return false;
+            }
+            
+            // Проверяем, есть ли хотя бы одна позиция
+            const productItems = collectProductItems();
+            if (productItems.length === 0) {
+                alert('⚠️ Добавьте хотя бы одну позицию продукции');
+                return false;
+            }
+            
+            // Проверяем, что у всех позиций есть название
+            for (const item of productItems) {
+                if (!item.product_name.trim()) {
+                    alert('⚠️ У всех позиций должно быть указано название товара');
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+
+        function collectProductItems() {
+            const items = [];
+            const rows = document.querySelectorAll('.item-row');
+            
+            rows.forEach((row) => {
+                const productId = row.querySelector('.product-id-hidden')?.value.trim();
+                const productName = row.querySelector('.product-name')?.value.trim();
+                const quantity = parseFloat(row.querySelector('.quantity')?.value) || 0;
+                const unit = row.querySelector('.unit')?.value.trim();
+                const price = parseFloat(row.querySelector('.price')?.value) || 0;
+                const discount = parseFloat(row.querySelector('.discount')?.value) || 0;
+                
+                // Исправлено: добавляем расчет total для каждой позиции
+                if ((productId || productName) && quantity > 0) {
+                    const discountedPrice = price * (1 - discount / 100);
+                    const total = quantity * discountedPrice;
+                    
+                    items.push({
+                        product_id: productId || '',
+                        product_name: productName || '',
+                        quantity: quantity,
+                        unit: unit || 'шт',
+                        price: price,
+                        discount: discount,
+                        total: total  // Добавляем итог для позиции
+                    });
+                }
+            });
+            
+            console.log('📦 Собраны позиции:', items);
+            return items;
+        }
+
+        // ==================== ПОИСК И СОЗДАНИЕ КЛИЕНТОВ ====================
+
+        async function searchClients(query) {
+            if (query.length < 2) {
+                const resultsDiv = document.getElementById('clientSearchResults');
+                if (resultsDiv) resultsDiv.style.display = 'none';
+                return;
+            }
+            
+            try {
+                const url = `/crm/clients/search/?q=${encodeURIComponent(query)}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                const resultsDiv = document.getElementById('clientSearchResults');
+                if (!resultsDiv) return;
+                
+                if (data.clients && data.clients.length > 0) {
+                    let html = '';
+                    data.clients.forEach(client => {
+                        html += `
+                        <a href="#" class="list-group-item list-group-item-action" 
+                           onclick="selectClient('${client.id}', '${client.name}', '${client.contact_person || ''}', '${client.phone || ''}', '${client.email || ''}', '${client.inn || ''}', '${client.kpp || ''}', '${client.legal_address || ''}', '${client.actual_address || client.legal_address || ''}'); return false;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>${client.name}</strong>
+                                    <div class="small text-muted">${client.contact_person || 'Контакт не указан'}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="small">${client.phone || ''}</div>
+                                    <div class="small text-muted">${client.inn || 'ИНН не указан'}</div>
+                                </div>
+                            </div>
+                        </a>`;
+                    });
+                    
+                    resultsDiv.innerHTML = html;
+                    resultsDiv.style.display = 'block';
+                } else {
+                    resultsDiv.innerHTML = '<div class="list-group-item text-muted">Клиенты не найдены</div>';
+                    resultsDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Ошибка поиска клиентов:', error);
+                const resultsDiv = document.getElementById('clientSearchResults');
+                if (resultsDiv) {
+                    resultsDiv.innerHTML = '<div class="list-group-item text-danger">Ошибка при поиске</div>';
+                    resultsDiv.style.display = 'block';
+                }
+            }
+        }
+
+        function selectClient(id, name, contact, phone, email, inn, kpp, legalAddress, actualAddress) {
+            console.log(`👤 Выбран клиент: ${name}`);
+            
+            document.getElementById('companyNameInput').value = name;
+            document.getElementById('companyNameHidden').value = name;
+            document.getElementById('clientIdInput').value = id;
+            document.getElementById('contactPersonInput').value = contact || '';
+            document.getElementById('phoneInput').value = phone || '';
+            document.getElementById('emailInput').value = email || '';
+            document.getElementById('innHidden').value = inn || '';
+            document.getElementById('kppHidden').value = kpp || '';
+            document.getElementById('legalAddressHidden').value = legalAddress || '';
+            document.getElementById('actualAddressHidden').value = actualAddress || '';
+            
+            const resultsDiv = document.getElementById('clientSearchResults');
+            if (resultsDiv) resultsDiv.style.display = 'none';
+        }
+
+        // ==================== ПОИСК И СОЗДАНИЕ ТОВАРОВ ====================
+
+        function openProductSearchModalForRow(rowId) {
+            currentProductRow = document.getElementById(rowId);
+            openProductSearchModal();
+        }
+
+        function openProductCreateModalForRow(rowId) {
+            currentProductRow = document.getElementById(rowId);
+            openProductCreateModal();
+        }
+
+        function handleProductInput(input) {
+            const query = input.value.trim();
+            const row = input.closest('.item-row');
+            const resultsDiv = row.querySelector('.product-search-results');
+            
+            if (!resultsDiv) return;
+            
+            if (query.length < 2) {
+                resultsDiv.style.display = 'none';
+                return;
+            }
+            
+            const url = `/crm/products/search/?q=${encodeURIComponent(query)}`;
+            
+            fetch(url)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.products && data.products.length > 0) {
+                        let html = '';
+                        data.products.forEach(product => {
+                            html += `
+                            <div class="list-group-item list-group-item-action" 
+                                 onclick="selectProductFromResults('${product.id}', '${product.name}', '${product.code || ''}', '${product.unit || 'шт'}', '${product.price || 0}', this)">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong>${product.name}</strong>
+                                        <div class="small text-muted">${product.code || 'Без кода'}</div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="small">${product.unit || 'шт'}</div>
+                                        <div class="small text-muted">${product.price || '0'} ₽</div>
+                                    </div>
+                                </div>
+                            </div>`;
+                        });
+                        
+                        resultsDiv.innerHTML = html;
+                        resultsDiv.style.display = 'block';
+                    } else {
+                        resultsDiv.innerHTML = '<div class="list-group-item text-muted">Товары не найдены</div>';
+                        resultsDiv.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка поиска товаров:', error);
+                    resultsDiv.innerHTML = '<div class="list-group-item text-danger">Ошибка поиска</div>';
+                    resultsDiv.style.display = 'block';
+                });
+        }
+
+        function selectProductFromResults(id, name, code, unit, price, element) {
+            const row = element.closest('.item-row');
+            const resultsDiv = row.querySelector('.product-search-results');
+            
+            selectProductInRow(row, {
+                id: id,
+                name: name,
+                code: code,
+                unit: unit,
+                price: price
+            });
+            
+            if (resultsDiv) resultsDiv.style.display = 'none';
+            calculateTotalAmount();
+        }
+
+        function selectProductInRow(row, product) {
+            const productInput = row.querySelector('.product-autocomplete');
+            const productIdHidden = row.querySelector('.product-id-hidden');
+            const productNameInput = row.querySelector('.product-name');
+            const productDisplay = row.querySelector('.product-display');
+            const unitInput = row.querySelector('.unit');
+            const priceInput = row.querySelector('.price');
+            
+            if (productInput) {
+                const displayText = product.code ? `${product.name} (${product.code})` : product.name;
+                productInput.value = displayText;
+            }
+            
+            if (productIdHidden) productIdHidden.value = product.id;
+            if (productNameInput) productNameInput.value = product.name;
+            if (productDisplay) productDisplay.value = product.name;
+            if (unitInput) unitInput.value = product.unit || 'шт';
+            
+            if (priceInput && (!priceInput.value || priceInput.value === '0')) {
+                priceInput.value = product.price || '0';
+            }
+            
+            calculateRowTotal(row.id);
+            calculateTotalAmount();
+            console.log(`✅ Товар "${product.name}" добавлен в строку`);
+        }
+
+        // ==================== МОДАЛЬНЫЕ ОКНА ====================
+
+        function openClientSearchModal() {
+            document.getElementById('searchClientModal').style.display = 'block';
+            document.getElementById('modalOverlay').style.display = 'block';
+            document.getElementById('modalClientSearch').focus();
+            searchClientsInModal('');
+        }
+
+        function openClientCreateModal() {
+            document.getElementById('createClientModal').style.display = 'block';
+            document.getElementById('modalOverlay').style.display = 'block';
+            document.getElementById('newClientName').focus();
+        }
+
+        function openProductSearchModal() {
+            document.getElementById('searchProductModal').style.display = 'block';
+            document.getElementById('modalOverlay').style.display = 'block';
+            document.getElementById('modalProductSearch').focus();
+            searchProductsInModal('');
+        }
+
+        function openProductCreateModal() {
+            document.getElementById('createProductModal').style.display = 'block';
+            document.getElementById('modalOverlay').style.display = 'block';
+            document.getElementById('productName').focus();
+            
+            if (currentProductNameForModal) {
+                document.getElementById('productName').value = currentProductNameForModal;
+                currentProductNameForModal = '';
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+
+        async function searchClientsInModal(query = '') {
+            const searchInput = document.getElementById('modalClientSearch');
+            const actualQuery = query === '' ? (searchInput ? searchInput.value.trim() : '') : query;
+            
+            try {
+                const url = `/crm/clients/search/?q=${encodeURIComponent(actualQuery)}`;
+                const data = await fetch(url).then(r => r.json());
+                
+                const tbody = document.getElementById('modalClientResults');
+                if (!tbody) return;
+                
+                if (data.clients && data.clients.length > 0) {
+                    let html = '';
+                    data.clients.forEach(client => {
+                        html += `
+                        <tr>
+                            <td>${client.name}</td>
+                            <td>${client.contact_person || ''}</td>
+                            <td>${client.inn || ''}</td>
+                            <td>
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-primary"
+                                        onclick="selectClientFromModal('${client.id}', '${client.name}', '${client.contact_person || ''}', '${client.phone || ''}', '${client.email || ''}', '${client.inn || ''}', '${client.kpp || ''}', '${client.legal_address || ''}', '${client.actual_address || client.legal_address || ''}')">
+                                    Выбрать
+                                </button>
+                            </td>
+                        </tr>`;
+                    });
+                    tbody.innerHTML = html;
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4">Клиенты не найдены</td></tr>`;
+                }
+            } catch (error) {
+                console.error('Ошибка поиска клиентов в модалке:', error);
+                const tbody = document.getElementById('modalClientResults');
+                if (tbody) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-4">Ошибка загрузки данных</td></tr>`;
+                }
+            }
+        }
+
+        async function searchProductsInModal(query = '') {
+            const searchInput = document.getElementById('modalProductSearch');
+            const actualQuery = query === '' ? (searchInput ? searchInput.value.trim() : '') : query;
+            
+            try {
+                const url = `/crm/products/search/?q=${encodeURIComponent(actualQuery)}`;
+                const data = await fetch(url).then(r => r.json());
+                
+                const tbody = document.getElementById('modalProductResults');
+                if (!tbody) return;
+                
+                if (data.products && data.products.length > 0) {
+                    let html = '';
+                    data.products.forEach(product => {
+                        html += `
+                        <tr>
+                            <td>${product.name}</td>
+                            <td>${product.code || ''}</td>
+                            <td>${product.unit || 'шт'}</td>
+                            <td>${product.price || '—'}</td>
+                            <td>
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-primary"
+                                        onclick="selectProductFromModal('${product.id}', '${product.name}', '${product.code || ''}', '${product.unit || 'шт'}', '${product.price || 0}')">
+                                    Выбрать
+                                </button>
+                            </td>
+                        </tr>`;
+                    });
+                    tbody.innerHTML = html;
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4">Товары не найдены</td></tr>`;
+                }
+            } catch (error) {
+                console.error('Ошибка поиска товаров в модалке:', error);
+                const tbody = document.getElementById('modalProductResults');
+                if (tbody) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-4">Ошибка загрузки данных</td></tr>`;
+                }
+            }
+        }
+
+        function selectClientFromModal(id, name, contact, phone, email, inn, kpp, legalAddress, actualAddress) {
+            selectClient(id, name, contact, phone, email, inn, kpp, legalAddress, actualAddress);
+            closeModal('searchClientModal');
+        }
+
+        function selectProductFromModal(id, name, code, unit, price) {
+            if (currentProductRow) {
+                selectProductInRow(currentProductRow, {
+                    id: id,
+                    name: name,
+                    code: code,
+                    unit: unit,
+                    price: price
+                });
+            }
+            closeModal('searchProductModal');
+        }
+
+        // ==================== СОХРАНЕНИЕ КЛИЕНТОВ И ТОВАРОВ ====================
+
+        async function saveNewClient() {
+            const name = document.getElementById('newClientName').value.trim();
+            const contact = document.getElementById('newClientContact').value.trim();
+            const phone = document.getElementById('newClientPhone').value.trim();
+            const email = document.getElementById('newClientEmail').value.trim();
+            const inn = document.getElementById('newClientInn').value.trim();
+            const kpp = document.getElementById('newClientKpp').value.trim();
+            const legalAddress = document.getElementById('newClientLegalAddress').value.trim();
+            
+            if (!name || !phone) {
+                alert('Заполните обязательные поля: Название компании и Телефон');
+                return;
+            }
+            
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const button = document.querySelector('#createClientModal .btn-primary');
+            const originalText = button.innerHTML;
+            
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Создание...';
+            
+            try {
+                const url = '/crm/clients/create/ajax/';
+                const data = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        contact_person: contact,
+                        phone: phone,
+                        email: email,
+                        inn: inn,
+                        kpp: kpp,
+                        legal_address: legalAddress
+                    })
+                }).then(r => r.json());
+                
+                if (data.success) {
+                    selectClient(
+                        data.client.id,
+                        data.client.name,
+                        data.client.contact_person,
+                        data.client.phone,
+                        data.client.email,
+                        data.client.inn,
+                        data.client.kpp,
+                        data.client.legal_address,
+                        data.client.actual_address
+                    );
+                    
+                    closeModal('createClientModal');
+                    document.getElementById('quickCreateClientForm').reset();
+                    
+                    if (data.is_existing) {
+                        alert('Клиент уже существовал в базе. Используется существующий.');
+                    }
+                } else {
+                    alert('Ошибка: ' + (data.message || 'Неизвестная ошибка'));
+                }
+            } catch (error) {
+                console.error('❌ Ошибка создания клиента:', error);
+                alert('Произошла ошибка при создании клиента: ' + error.message);
+            } finally {
+                button.disabled = false;
+                button.innerHTML = originalText;
+            }
+        }
+
+        async function saveNewProduct() {
+            const name = document.getElementById('productName').value.trim();
+            const category = document.getElementById('productCategory').value;
+            const unit = document.getElementById('productUnit').value.trim() || 'шт';
+            const price = document.getElementById('productPrice').value.trim() || '0';
+            const description = document.getElementById('productDescription').value.trim();
+            
+            if (!name) {
+                alert('Заполните поле "Наименование"');
+                return;
+            }
+            
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const button = document.querySelector('#createProductModal .btn-primary');
+            const originalText = button.innerHTML;
+            
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Создание...';
+            
+            try {
+                const url = '/crm/products/add/ajax/';
+                const data = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        category: category,
+                        unit: unit,
+                        price: price,
+                        description: description
+                    })
+                }).then(r => r.json());
+                
+                if (data.success) {
+                    if (currentProductRow) {
+                        selectProductInRow(currentProductRow, data.product);
+                    }
+                    
+                    closeModal('createProductModal');
+                    document.getElementById('createProductForm').reset();
+                    
+                    if (data.is_existing) {
+                        alert('Товар уже существовал в базе. Используется существующий.');
+                    }
+                } else {
+                    alert('Ошибка: ' + (data.message || 'Неизвестная ошибка'));
+                }
+            } catch (error) {
+                console.error('❌ Ошибка создания товара:', error);
+                alert('Произошла ошибка при создании товара: ' + error.message);
+            } finally {
+                button.disabled = false;
+                button.innerHTML = originalText;
+            }
+        }
+    </script>
+</body>
+</html>

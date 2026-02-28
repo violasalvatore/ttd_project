@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Загрузка КП</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f7fa; margin: 40px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { color: #0D2B4E; }
+        .info { background: #eef2f6; padding: 15px; border-radius: 5px; margin: 20px 0; }
+        .btn { background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn:hover { background: #218838; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Загрузка коммерческого предложения</h2>
+        <div class="info">
+            <p><strong>Заявка:</strong> {{ request_obj.lead.number }} от {{ request_obj.lead.company_name }}</p>
+            <p><strong>Продукция:</strong> {{ request_obj.lead.product_needed }}</p>
+            <p><strong>Примечание:</strong> {{ request_obj.notes|default:"—" }}</p>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div style="margin-bottom: 20px;">
+                <label for="kp_file">Выберите файл КП (PDF):</label><br>
+                <input type="file" name="kp_file" id="kp_file" accept=".pdf,application/pdf" required style="margin-top: 10px;">
+            </div>
+            <button type="submit" class="btn">Загрузить</button>
+        </form>
+    </div>
+</body>
+</html>

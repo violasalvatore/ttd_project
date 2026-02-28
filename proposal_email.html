@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Коммерческое предложение №{{ proposal.number }}</title>
+</head>
+<body style="margin: 0; padding: 40px; background-color: #ffffff; font-family: 'Times New Roman', Times, serif;">
+    <table width="650" align="center" cellpadding="0" cellspacing="0" style="border-collapse: collapse;">
+        
+        <!-- ИСХОДЯЩИЕ ДАННЫЕ -->
+        <tr>
+            <td style="padding: 0 0 30px 0;">
+                <span style="font-size: 12px; color: #666666;">Исх. № {{ proposal.number }}</span><br>
+                <span style="font-size: 12px; color: #666666;">от {{ proposal.created_at|date:"d.m.Y" }}</span>
+            </td>
+            <td align="right" style="padding: 0 0 30px 0;">
+                <span style="font-size: 18px; font-weight: bold; color: #0D2B4E;">ТТД «Татнефть»</span><br>
+                <span style="font-size: 11px; color: #666666;">ОГРН 1021600000000 • ИНН 1644000000</span>
+            </td>
+        </tr>
+        
+        <!-- АДРЕСАТ -->
+        <tr>
+            <td colspan="2" style="padding: 0 0 40px 0;">
+                <span style="font-size: 14px; color: #333333;">{{ proposal.client.name }}</span><br>
+                <span style="font-size: 14px; color: #333333;">{{ proposal.client.contact_person }}</span>
+            </td>
+        </tr>
+        
+        <!-- ЗАГОЛОВОК -->
+        <tr>
+            <td colspan="2" style="padding: 0 0 30px 0;">
+                <span style="font-size: 22px; font-weight: 500; color: #0D2B4E; border-bottom: 2px solid #0D2B4E; padding-bottom: 8px;">
+                    КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ
+                </span>
+            </td>
+        </tr>
+        
+        <!-- ТЕКСТ -->
+        <tr>
+            <td colspan="2" style="padding: 0 0 20px 0;">
+                <p style="font-size: 15px; color: #333333; line-height: 1.6; margin: 0;">
+                    Уважаемый(ая) {{ proposal.client.contact_person }}!
+                </p>
+                <p style="font-size: 15px; color: #333333; line-height: 1.6; margin: 15px 0 0 0;">
+                    Настоящим письмом направляем Вам коммерческое предложение на поставку продукции.
+                </p>
+            </td>
+        </tr>
+        
+        <!-- ТАБЛИЦА С ПОЗИЦИЯМИ -->
+        {% if proposal.items.all %}
+        <tr>
+            <td colspan="2" style="padding: 20px 0;">
+                <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse;">
+                    <thead>
+                        <tr style="background-color: #f2f2f2;">
+                            <th style="padding: 12px; border: 1px solid #dddddd; text-align: left; font-size: 13px;">Наименование</th>
+                            <th style="padding: 12px; border: 1px solid #dddddd; text-align: center; font-size: 13px;">Количество</th>
+                            <th style="padding: 12px; border: 1px solid #dddddd; text-align: right; font-size: 13px;">Цена, ₽</th>
+                            <th style="padding: 12px; border: 1px solid #dddddd; text-align: right; font-size: 13px;">Сумма, ₽</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in proposal.items.all %}
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid #dddddd;">{{ item.product.name }}</td>
+                            <td style="padding: 10px; border: 1px solid #dddddd; text-align: center;">{{ item.quantity }} {{ item.product.unit }}</td>
+                            <td style="padding: 10px; border: 1px solid #dddddd; text-align: right;">{{ item.unit_price|floatformat:2 }}</td>
+                            <td style="padding: 10px; border: 1px solid #dddddd; text-align: right;">{{ item.total_price|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color: #f9f9f9;">
+                            <td colspan="3" style="padding: 12px; border: 1px solid #dddddd; text-align: right; font-weight: 600;">Итого</td>
+                            <td style="padding: 12px; border: 1px solid #dddddd; text-align: right; font-weight: 600;">{{ proposal.total_amount|floatformat:2 }} ₽</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </td>
+        </tr>
+        {% endif %}
+        
+        <!-- УСЛОВИЯ -->
+        <tr>
+            <td colspan="2" style="padding: 30px 0 20px 0;">
+                <p style="font-size: 16px; font-weight: 600; color: #0D2B4E; margin: 0 0 15px 0;">Условия поставки:</p>
+                <p style="font-size: 14px; color: #333333; margin: 0 0 5px 0;">{{ proposal.delivery_terms|default:"По согласованию сторон" }}</p>
+                <p style="font-size: 14px; color: #333333; margin: 15px 0 5px 0;"><strong>Условия оплаты:</strong> {{ proposal.payment_terms|default:"100% предоплата" }}</p>
+                <p style="font-size: 14px; color: #333333; margin: 5px 0 0 0;"><strong>Срок поставки:</strong> {{ proposal.delivery_time|default:"В течение 5 рабочих дней" }}</p>
+            </td>
+        </tr>
+        
+        <!-- ПОРЯДОК ПОДПИСАНИЯ -->
+        <tr>
+            <td colspan="2" style="padding: 20px 0; background-color: #f9f9f9;">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td style="padding: 20px;">
+                            <p style="font-size: 15px; font-weight: 600; color: #0D2B4E; margin: 0 0 15px 0;">ПОРЯДОК ПОДПИСАНИЯ</p>
+                            <p style="font-size: 14px; color: #333333; margin: 0 0 20px 0;">
+                                Просим Вас подписать коммерческое предложение и направить скан-копию через форму загрузки:
+                            </p>
+                            <a href="{{ upload_url }}" 
+                               style="display: inline-block; background-color: #0D2B4E; color: white; padding: 12px 36px; 
+                                      text-decoration: none; font-size: 14px; border-radius: 0;">
+                                ЗАГРУЗИТЬ ПОДПИСАННЫЙ ДОКУМЕНТ
+                            </a>
+                            <p style="font-size: 12px; color: #666666; margin: 15px 0 0 0;">
+                                Принимаемые форматы: PDF, JPG, PNG. Размер файла: до 10 МБ.
+                                Ссылка действительна в течение 7 календарных дней.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        
+        <!-- ПОДПИСЬ -->
+        <tr>
+            <td colspan="2" style="padding: 40px 0 20px 0;">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td width="50%">
+                            <p style="font-size: 14px; color: #333333; margin: 0 0 30px 0;">С уважением,</p>
+                            <p style="font-size: 16px; color: #0D2B4E; margin: 0 0 5px 0; font-weight: 600;">
+                                {{ proposal.manager.get_full_name|default:proposal.manager.username }}
+                            </p>
+                            <p style="font-size: 14px; color: #666666; margin: 0;">
+                                {{ settings.COMPANY_PHONE }}<br>
+                                {{ proposal.manager.email }}
+                            </p>
+                        </td>
+                        <td width="50%" align="right" valign="bottom">
+                            <p style="font-size: 14px; color: #333333; margin: 0;">
+                                <span style="border-bottom: 1px solid #333333; padding-bottom: 2px;">М.П.</span>
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        
+        <!-- РЕКВИЗИТЫ -->
+        <tr>
+            <td colspan="2" style="padding: 30px 0 0 0; border-top: 1px solid #dddddd;">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td style="font-size: 11px; color: #666666; line-height: 1.5;">
+                            ООО «Торгово-технический дом «Татнефть»<br>
+                            423450, Республика Татарстан, г. Альметьевск, ул. Ленина, д. 145<br>
+                            Телефон: {{ settings.COMPANY_PHONE }} • Электронная почта: {{ settings.COMPANY_EMAIL }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding-top: 15px; font-size: 10px; color: #999999;">
+                            Данное письмо сформировано автоматически. Пожалуйста, не отвечайте на него.
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        
+    </table>
+</body>
+</html>

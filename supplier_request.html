@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Запрос КП</title>
+</head>
+<body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+    <h2>Запрос коммерческого предложения</h2>
+    <p>Уважаемый поставщик!</p>
+    <p>Просим вас предоставить коммерческое предложение по следующей заявке:</p>
+
+    <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+        <tr><td><strong>Заявка №:</strong></td><td>{{ supplier_request.lead.number }}</td></tr>
+        <tr><td><strong>Клиент:</strong></td><td>{{ supplier_request.lead.company_name }}</td></tr>
+        <tr><td><strong>Продукция:</strong></td><td>{{ supplier_request.lead.product_needed }}</td></tr>
+        <tr><td><strong>Объем:</strong></td><td>{{ supplier_request.lead.quantity|default:"не указан" }}</td></tr>
+        <tr><td><strong>Сроки:</strong></td><td>{{ supplier_request.lead.timeframe|default:"не указаны" }}</td></tr>
+        <tr><td><strong>Примечание:</strong></td><td>{{ supplier_request.notes|default:"—" }}</td></tr>
+    </table>
+
+    <p>Для загрузки вашего КП перейдите по ссылке:</p>
+    <p><a href="{{ upload_url }}" style="display: inline-block; padding: 10px 20px; background: #0D2B4E; color: white; text-decoration: none; border-radius: 5px;">Загрузить КП</a></p>
+    <p>Или скопируйте ссылку в браузер: <br> {{ upload_url }}</p>
+    <p><small>Ссылка действительна 7 дней.</small></p>
+
+    <hr>
+    <p>{{ company_name }}<br>
+    Телефон: {{ company_phone }}</p>
+</body>
+</html>

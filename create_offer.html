@@ -1,0 +1,76 @@
+<!-- templates/offers/create_offer.html -->
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Создание КП на основе заявки №{{ request_obj.id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 8px; box-sizing: border-box; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f5f5f5; }
+        .errorlist { color: red; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <h2>Создание коммерческого предложения</h2>
+    <p>На основе заявки №{{ request_obj.id }} от {{ request_obj.created_at|date:"d.m.Y" }}</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.client.id_for_label }}">Клиент:</label>
+            {{ form.client }}
+            {{ form.client.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.created_at.id_for_label }}">Дата КП:</label>
+            {{ form.created_at }}
+            {{ form.created_at.errors }}
+        </div>
+
+        <h3>Товары в КП</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th>Количество</th>
+                    <th>Цена за ед.</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{ formset.management_form }}
+                {% for form in formset %}
+                <tr>
+                    <td>{{ form.product }}{{ form.product.errors }}</td>
+                    <td>{{ form.quantity }}{{ form.quantity.errors }}</td>
+                    <td>{{ form.price }}{{ form.price.errors }}</td>
+                    <td>
+                        {% if form.DELETE %}
+                            {{ form.DELETE }} Удалить
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <button type="submit" style="margin-top: 20px; padding: 10px 20px;">Создать КП</button>
+    </form>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="margin-top: 15px; padding: 10px; background: #e6f4ea; border: 1px solid #4caf50; color: #2e7d32;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+</body>
+</html>

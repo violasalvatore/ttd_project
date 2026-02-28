@@ -1,0 +1,233 @@
+{% extends "public/base.html" %}
+{% block title %}Оставить заявку{% endblock %}
+
+{% block content %}
+<!-- Форма заявки -->
+<section class="section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-5">
+                        <h2 class="text-center mb-4">Оставить заявку</h2>
+                        <p class="text-center text-muted mb-4">
+                            Заполните форму и получите коммерческое предложение в течение 24 часов
+                        </p>
+
+                        <!-- Сообщения об ошибках -->
+                        <div id="errorMessage" class="alert alert-danger d-none mb-3">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <span id="errorMessageText"></span>
+                        </div>
+
+                        <!-- Форма -->
+                        <form id="leadForm" method="POST">
+                            {% csrf_token %}
+                            
+                            <!-- Имя компании -->
+                            <div class="mb-3">
+                                <label for="id_company_name" class="form-label">Название компании *</label>
+                                {{ form.company_name }}
+                                <div id="error-company_name" class="text-danger small mt-1"></div>
+                            </div>
+
+                            <!-- ИНН -->
+                            <div class="mb-3">
+                                <label for="id_inn" class="form-label">ИНН *</label>
+                                {{ form.inn }}
+                                <div id="error-inn" class="text-danger small mt-1"></div>
+                            </div>
+
+                            <!-- Юр. адрес -->
+                            <div class="mb-3">
+                                <label for="id_legal_address" class="form-label">Юридический адрес *</label>
+                                {{ form.legal_address }}
+                                <div id="error-legal_address" class="text-danger small mt-1"></div>
+                            </div>
+
+                            <!-- Контактное лицо -->
+                            <div class="mb-3">
+                                <label for="id_contact_person" class="form-label">Контактное лицо *</label>
+                                {{ form.contact_person }}
+                                <div id="error-contact_person" class="text-danger small mt-1"></div>
+                            </div>
+
+                            <!-- Телефон -->
+                            <div class="mb-3">
+                                <label for="id_phone" class="form-label">Телефон *</label>
+                                {{ form.phone }}
+                                <div id="error-phone" class="text-danger small mt-1"></div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label for="id_email" class="form-label">Email</label>
+                                {{ form.email }}
+                                <div id="error-email" class="text-danger small mt-1"></div>
+                            </div>
+
+                            <!-- Интересующая продукция -->
+                            <div class="mb-3">
+                                <label for="id_interest" class="form-label">Что вас интересует? *</label>
+                                {{ form.interest }}
+                                <div id="error-interest" class="text-danger small mt-1"></div>
+                            </div>
+
+                            <!-- Объем поставки -->
+                            <div class="mb-4">
+                                <label for="id_volume" class="form-label">Примерный объем поставки</label>
+                                {{ form.volume }}
+                                <div id="error-volume" class="text-danger small mt-1"></div>
+                            </div>
+
+                            <!-- Кнопка отправки -->
+                            <button type="submit" class="btn btn-primary w-100" id="submitBtn">
+                                <span id="submitBtnText">Отправить заявку</span>
+                                <span id="submitBtnSpinner" class="spinner-border spinner-border-sm d-none ms-2" role="status"></span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Модальное окно успеха -->
+<div id="successModal" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 16px; overflow: hidden; box-shadow: 0 10px 40px rgba(13, 43, 78, 0.2);">
+            <div class="modal-header bg-success text-white" style="padding: 1.5rem 2rem;">
+                <h5 class="modal-title d-flex align-items-center">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    Заявка отправлена!
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body p-4" style="background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);">
+                <div class="text-center mb-4">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 80px; height: 80px; font-size: 2rem;">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                </div>
+                <h4 class="text-center mb-3">Спасибо за обращение!</h4>
+                <p class="text-center mb-4">
+                    Наш менеджер свяжется с вами в течение <strong>24 часов</strong>.<br>
+                    Проверьте, пожалуйста, почту и телефон.
+                </p>
+            </div>
+            <div class="modal-footer bg-light" style="padding: 1.5rem 2rem;">
+                <button type="button" class="btn btn-success" data-bs-dismiss="modal">
+                    <i class="bi bi-check-circle me-2"></i>Понятно
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('leadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitBtnText = document.getElementById('submitBtnText');
+    const submitBtnSpinner = document.getElementById('submitBtnSpinner');
+    const errorMessage = document.getElementById('errorMessage');
+    const errorMessageText = document.getElementById('errorMessageText');
+    const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+    
+    // Функция для очистки ошибок
+    function clearErrors() {
+        errorMessage.classList.add('d-none');
+        document.querySelectorAll('[id^="error-"]').forEach(el => {
+            el.textContent = '';
+        });
+        // Убираем красные рамки у полей
+        document.querySelectorAll('.is-invalid').forEach(el => {
+            el.classList.remove('is-invalid');
+        });
+    }
+    
+    // Обработка отправки формы
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        clearErrors();
+        
+        // Собираем данные формы
+        const formData = new FormData(form);
+        const data = {};
+        for (let [key, value] of formData.entries()) {
+            data[key] = value;
+        }
+        
+        // Показываем спиннер
+        submitBtnText.classList.add('d-none');
+        submitBtnSpinner.classList.remove('d-none');
+        submitBtn.disabled = true;
+        
+        // AJAX-запрос
+        fetch('{% url "become_client" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(data),
+            redirect: 'follow'
+        })
+        .then(response => {
+            if (response.redirected) {
+                // Если редирект - значит CSRF ошибка
+                throw new Error('Ошибка безопасности');
+            }
+            return response.json();
+        })
+        .then(result => {
+            if (result.status === 'success') {
+                // Очищаем форму
+                form.reset();
+                
+                // Показываем модальное окно
+                successModal.show();
+                
+                // Автоматическое закрытие через 3 секунды
+                setTimeout(() => {
+                    successModal.hide();
+                }, 3000);
+            } else if (result.status === 'error') {
+                // Показываем общую ошибку
+                errorMessageText.textContent = result.message;
+                errorMessage.classList.remove('d-none');
+                
+                // Показываем ошибки по полям
+                if (result.errors) {
+                    for (const [fieldName, message] of Object.entries(result.errors)) {
+                        const errorDiv = document.getElementById(`error-${fieldName}`);
+                        if (errorDiv) {
+                            errorDiv.textContent = message;
+                            // Добавляем красную рамку
+                            const field = document.getElementById(`id_${fieldName}`);
+                            if (field) {
+                                field.classList.add('is-invalid');
+                            }
+                        }
+                    }
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка:', error);
+            errorMessageText.textContent = 'Произошла ошибка при отправке. Попробуйте позже.';
+            errorMessage.classList.remove('d-none');
+        })
+        .finally(() => {
+            // Скрываем спиннер
+            submitBtnText.classList.remove('d-none');
+            submitBtnSpinner.classList.add('d-none');
+            submitBtn.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "crm/base.html" %}
+
+{% block title %}Логистика{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">Дашборд логиста</h2>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Ожидают доставки</h5>
+                    <p class="card-text display-4">{{ pending_count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-info mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">В пути</h5>
+                    <p class="card-text display-4">{{ in_transit_count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Доставлено сегодня</h5>
+                    <p class="card-text display-4">{{ delivered_today }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Последние доставки</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Договор</th>
+                                <th>Адрес</th>
+                                <th>Статус</th>
+                                <th>Плановая дата</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for delivery in recent_deliveries %}
+                            <tr>
+                                <td><a href="{% url 'delivery_detail' delivery.id %}">{{ delivery.contract.number }}</a></td>
+                                <td>{{ delivery.address|truncatechars:40 }}</td>
+                                <td>
+                                    <span class="badge bg-{% if delivery.status == 'pending' %}secondary{% elif delivery.status == 'in_transit' %}info{% elif delivery.status == 'delivered' %}success{% else %}danger{% endif %}">
+                                        {{ delivery.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ delivery.planned_date|date:"d.m.Y"|default:"—" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-muted">Нет доставок</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

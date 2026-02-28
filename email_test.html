@@ -1,0 +1,25 @@
+<!-- templates/crm/email_test.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Email</title>
+</head>
+<body>
+    <h2>Тестирование Email системы</h2>
+    
+    <form method="post" action="{% url 'test_email' %}">
+        {% csrf_token %}
+        <button type="submit">Отправить тестовое письмо</button>
+    </form>
+    
+    {% if messages %}
+        <div style="margin-top: 20px;">
+            {% for message in messages %}
+                <p style="color: {% if message.tags == 'error' %}red{% else %}green{% endif %};">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
+</body>
+</html>

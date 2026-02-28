@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+            
+            @frame header_frame {
+                -pdf-frame-content: header_content;
+                left: 50pt; width: 512pt; top: 50pt; height: 40pt;
+            }
+            
+            @frame content_frame {
+                left: 50pt; width: 512pt; top: 90pt; height: 632pt;
+            }
+            
+            @frame footer_frame {
+                -pdf-frame-content: footer_content;
+                left: 50pt; width: 512pt; top: 772pt; height: 40pt;
+            }
+        }
+        
+        body {
+            font-family: "DejaVu Sans", "Arial", sans-serif;
+            font-size: 12pt;
+            line-height: 1.4;
+        }
+        
+        h1 {
+            font-size: 18pt;
+            text-align: center;
+            margin-bottom: 30pt;
+        }
+        
+        h2 {
+            font-size: 14pt;
+            margin-top: 20pt;
+            margin-bottom: 10pt;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 1pt solid #000;
+            padding-bottom: 10pt;
+        }
+        
+        .company-name {
+            font-size: 16pt;
+            font-weight: bold;
+        }
+        
+        .meta-info {
+            margin: 20pt 0;
+            padding: 10pt;
+            background-color: #f5f5f5;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20pt 0;
+            font-size: 10pt;
+        }
+        
+        th {
+            background-color: #333;
+            color: white;
+            padding: 8pt;
+            text-align: left;
+            border: 1pt solid #000;
+        }
+        
+        td {
+            padding: 8pt;
+            border: 1pt solid #000;
+        }
+        
+        .total {
+            text-align: right;
+            font-weight: bold;
+            font-size: 12pt;
+            margin-top: 20pt;
+        }
+        
+        .signatures {
+            margin-top: 50pt;
+            width: 100%;
+        }
+        
+        .signature-block {
+            width: 45%;
+            float: left;
+            text-align: center;
+        }
+        
+        .signature-line {
+            margin-top: 40pt;
+            border-top: 1pt solid #000;
+            width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+            padding-top: 5pt;
+        }
+    </style>
+</head>
+<body>
+    <!-- Заголовок -->
+    <div class="header">
+        <div class="company-name">ТОРГОВО-ТЕХНИЧЕСКИЙ ДОМ «ТАТНЕФТЬ»</div>
+        <div>Официальный оператор снабжения и сбыта Группы компаний ПАО «Татнефть»</div>
+        <div>Республика Татарстан, 423450, г. Альметьевск, ул. Ленина, д. 145</div>
+        <div>Тел.: +7 (843) 355-55-55 | E-mail: info@ttd.tatneft.ru | www.ttd.tatneft.ru</div>
+    </div>
+
+    <h1>КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ №{{ proposal.number }}</h1>
+    
+    <div class="meta-info">
+        <p><strong>Дата:</strong> {{ proposal.created_at|date:"d.m.Y" }}</p>
+        <p><strong>Клиент:</strong> {{ proposal.client.name }}</p>
+        <p><strong>Контактное лицо:</strong> {{ proposal.client.contact_person }}</p>
+        <p><strong>Тема:</strong> {{ proposal.subject }}</p>
+    </div>
+    
+    <h2>Уважаемый(ая) {{ proposal.client.contact_person }}!</h2>
+    <p>Настоящим направляем Вам коммерческое предложение на поставку продукции Торгово-технического дома «Татнефть».</p>
+    
+    {% if proposal.items.all %}
+    <h2>Позиции предложения:</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Наименование</th>
+                <th>Артикул</th>
+                <th>Кол-во</th>
+                <th>Ед. изм.</th>
+                <th>Цена за ед., ₽</th>
+                <th>Скидка, %</th>
+                <th>Сумма, ₽</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in proposal.items.all %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.product.code }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.product.unit }}</td>
+                <td>{{ item.unit_price|floatformat:2 }}</td>
+                <td>{{ item.discount_percent|floatformat:2 }}</td>
+                <td>{{ item.total_price|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="total">
+        <strong>Итого: {{ proposal.total_amount|floatformat:2 }} ₽</strong>
+    </div>
+    {% endif %}
+    
+    <h2>Условия:</h2>
+    <p><strong>Условия поставки:</strong> {{ proposal.delivery_terms|default:"По согласованию с клиентом" }}</p>
+    <p><strong>Условия оплаты:</strong> {{ proposal.payment_terms|default:"100% предоплата" }}</p>
+    <p><strong>Срок поставки:</strong> {{ proposal.delivery_time|default:"В течение 5 рабочих дней с момента оплаты" }}</p>
+    <p><strong>Срок действия предложения:</strong> {{ proposal.validity_days }} дней с даты подписания</p>
+    
+    <div class="signatures">
+        <div class="signature-block">
+            <p>Менеджер по сбыту</p>
+            <div class="signature-line"></div>
+            <p>{{ request.user.get_full_name|default:request.user.username }}</p>
+        </div>
+        
+        <div class="signature-block">
+            <p>Клиент</p>
+            <div class="signature-line"></div>
+            <p>{{ proposal.client.contact_person }}</p>
+        </div>
+    </div>
+</body>
+</html>

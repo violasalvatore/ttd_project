@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактирование КП {{ proposal.number }} - CRM ТТД</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+    :root {
+        --primary: #0D2B4E;
+        --primary-dark: #051A32;
+        --accent: #FF6B35;
+        --border-color: #e0e0e0;
+        --hover-bg: #f8f9fa;
+        --document-panel-width: 40%;
+    }
+
+    body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background-color: #f5f7fa;
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    /* Стили для sidebar и основного контента */
+    .sidebar {
+        background: var(--primary-dark);
+        height: 100vh;
+        position: fixed;
+        width: 250px;
+        top: 0;
+        left: 0;
+        z-index: 1000;
+    }
+    .sidebar .nav-link {
+        color: rgba(255, 255, 255, 0.7);
+        padding: 12px 20px;
+        border-radius: 8px;
+        margin: 4px 12px;
+        display: flex;
+        align-items: center;
+    }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active {
+        color: white;
+        background: var(--primary);
+    }
+    .sidebar .nav-link i {
+        width: 20px;
+        text-align: center;
+    }
+    .main-content {
+        margin-left: 250px;
+        padding: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+    .navbar {
+        background: var(--primary);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        flex-shrink: 0;
+        z-index: 999;
+    }
+    .btn-home {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.2s;
+    }
+    .btn-home:hover {
+        background: rgba(255, 255, 255, 0.2);
+        text-decoration: none;
+        color: white;
+    }
+
+    /* ОСНОВНОЙ КОНТЕЙНЕР С РЕЗИНОВЫМ РАЗДЕЛЕНИЕМ */
+    .split-container {
+        display: flex;
+        flex: 1;
+        height: calc(100vh - 56px);
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* ЛЕВАЯ ЧАСТЬ - ФОРМА КП */
+    .form-panel {
+        flex: 1;
+        min-width: 400px;
+        max-width: 100%;
+        padding: 20px;
+        overflow-y: auto;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* СЖАТЫЙ РЕЖИМ ДЛЯ ФОРМЫ */
+    .form-panel.compressed {
+        margin-right: var(--document-panel-width);
+        flex: 0 0 auto;
+        width: calc(100% - var(--document-panel-width));
+    }
+
+    /* ПРАВАЯ ЧАСТЬ - ПЛАВАЮЩЕЕ ОКНО ДОКУМЕНТА */
+    .document-panel {
+        position: fixed;
+        top: 56px;
+        right: 0;
+        width: var(--document-panel-width);
+        height: calc(100vh - 56px);
+        background: white;
+        box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+        z-index: 1000;
+        transform: translateX(100%);
+        transition: transform 0.3s ease, width 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        border-left: 2px solid var(--accent);
+    }
+    .document-panel.active {
+        transform: translateX(0);
+    }
+
+    /* ПАНЕЛЬ УПРАВЛЕНИЯ ДОКУМЕНТОМ */
+    .document-header {
+        background: var(--primary);
+        color: white;
+        padding: 12px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .document-title {
+        font-weight: 600;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .document-controls {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .document-btn {
+        background: rgba(255,255,255,0.1);
+        border: none;
+        color: white;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .document-btn:hover {
+        background: rgba(255,255,255,0.2);
+    }
+
+    /* ПОЛЗУНОК ДЛЯ ИЗМЕНЕНИЯ РАЗМЕРА */
+    .resize-handle {
+        position: absolute;
+        left: -5px;
+        top: 0;
+        width: 10px;
+        height: 100%;
+        cursor: col-resize;
+        background: transparent;
+        z-index: 1001;
+        transition: background 0.2s;
+    }
+    .resize-handle:hover, .resize-handle.resizing {
+        background: var(--accent);
+    }
+    .resize-handle::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 2px;
+        height: 40px;
+        background: var(--accent);
+        border-radius: 1px;
+    }
+
+    /* КОНТЕЙНЕР ДЛЯ ДОКУМЕНТА */
+    .document-content {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+        background: #f5f5f5;
+    }
+
+    /* ВСТРАИВАНИЕ ДОКУМЕНТА */
+    .document-embed {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    /* АЛЬТЕРНАТИВА ДЛЯ НЕПОДДЕРЖИВАЕМЫХ ФАЙЛОВ */
+    .document-fallback {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 40px;
+        text-align: center;
+    }
+    .document-fallback-icon {
+        font-size: 64px;
+        color: var(--accent);
+        margin-bottom: 20px;
+    }
+
+    /* КНОПКА ПЕРЕКЛЮЧЕНИЯ ДОКУМЕНТА */
+    .toggle-document-btn {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 999;
+        box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        transition: all 0.3s ease;
+    }
+    .toggle-document-btn:hover {
+        background: #ff5a2c;
+        transform: scale(1.1);
+        box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+    }
+
+    /* ИНДИКАТОР ПРИ ПЕРЕТАСКИВАНИИ */
+    .resize-indicator {
+        position: fixed;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+        background: var(--accent);
+        color: white;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        z-index: 1002;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+    .resize-indicator.visible {
+        opacity: 1;
+    }
+
+    /* ФОРМА КП */
+    .form-section {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 25px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .form-section h3 {
+        color: var(--primary-dark);
+        border-bottom: 2px solid var(--accent);
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+    .form-label {
+        font-weight: 600;
+        color: var(--primary-dark);
+        margin-bottom: 8px;
+    }
+    .form-control, .form-select {
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 10px 15px;
+        transition: all 0.3s ease;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+    }
+
+    /* СТИЛИ ДЛЯ ПОИСКА */
+    .search-results {
+        position: absolute;
+        z-index: 1050;
+        width: 100%;
+        max-height: 300px;
+        overflow-y: auto;
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        margin-top: 2px;
+    }
+    .search-results .list-group-item {
+        border: none;
+        border-bottom: 1px solid #f0f0f0;
+        cursor: pointer;
+        padding: 10px 15px;
+    }
+    .search-results .list-group-item:hover {
+        background-color: #f8f9fa;
+    }
+    .search-results .list-group-item:last-child {
+        border-bottom: none;
+    }
+
+    /* КАРТОЧКИ ДОКУМЕНТОВ */
+    .document-card {
+        border: 2px solid var(--border-color);
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: white;
+    }
+    .document-card:hover {
+        border-color: var(--accent);
+        background: var(--hover-bg);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .document-card.selected {
+        border-color: var(--accent);
+        background: linear-gradient(135deg, #fff5f5, #fff);
+        box-shadow: 0 4px 15px rgba(255, 107, 53, 0.2);
+    }
+    .document-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-size: 24px;
+    }
+    .document-icon.pdf {
+        background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+        color: white;
+    }
+    .document-icon.image {
+        background: linear-gradient(135deg, #4ecdc4, #44a08d);
+        color: white;
+    }
+    .document-icon.word {
+        background: linear-gradient(135deg, #2b95ff, #1e88e5);
+        color: white;
+    }
+    .document-icon.excel {
+        background: linear-gradient(135deg, #00c853, #00e676);
+        color: white;
+    }
+    .document-icon.other {
+        background: linear-gradient(135deg, #757575, #9e9e9e);
+        color: white;
+    }
+    .document-info {
+        flex: 1;
+    }
+    .document-name {
+        font-weight: 600;
+        color: var(--primary-dark);
+        margin-bottom: 5px;
+        word-break: break-word;
+    }
+    .document-meta {
+        font-size: 12px;
+        color: #666;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    /* ТАБЛИЦА ПОЗИЦИЙ */
+    .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .items-table th {
+        background: var(--primary);
+        color: white;
+        padding: 12px 15px;
+        text-align: left;
+        font-weight: 600;
+    }
+    .items-table td {
+        padding: 15px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .items-table tr:hover {
+        background-color: #f8f9fa;
+    }
+    .items-table input,
+    .items-table select {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+
+    /* КНОПКИ АВТОМАТИЧЕСКОГО ЗАПОЛНЕНИЯ */
+    .auto-fill-buttons {
+        background: linear-gradient(135deg, #f8f9ff, #f0f2ff);
+        border: 2px solid #e0e7ff;
+        border-radius: 12px;
+        padding: 20px;
+        margin: 25px 0;
+    }
+    .auto-fill-buttons h6 {
+        color: var(--primary);
+        margin-bottom: 15px;
+    }
+    .fill-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 8px;
+        background: white;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+    .fill-btn:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(13, 43, 78, 0.2);
+    }
+    .fill-btn i {
+        font-size: 18px;
+    }
+
+    /* СООБЩЕНИЯ */
+    .alert-custom {
+        border-radius: 12px;
+        border: none;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+    .alert-custom.info {
+        background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        color: #1565c0;
+    }
+
+    /* АВТОПРОКРУТКА ДО АКТИВНОГО ПОЛЯ */
+    .auto-scroll-target {
+        animation: pulse-highlight 0.5s ease 2;
+    }
+    @keyframes pulse-highlight {
+        0% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(255, 107, 53, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0); }
+    }
+
+    /* МОДАЛЬНЫЕ ОКНА */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 10000;
+    }
+    .modal-content {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        border-radius: 12px;
+        z-index: 10001;
+        max-width: 800px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+    .modal-header {
+        background: var(--primary);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 12px 12px 0 0;
+    }
+    .modal-body {
+        padding: 20px;
+    }
+    .modal-footer {
+        padding: 15px 20px;
+        border-top: 1px solid #dee2e6;
+    }
+
+    /* АДАПТИВНОСТЬ */
+    @media (max-width: 1200px) {
+        :root {
+            --document-panel-width: 50%;
+        }
+        .form-panel {
+            min-width: 300px;
+        }
+    }
+    @media (max-width: 992px) {
+        :root {
+            --document-panel-width: 60%;
+        }
+        .form-panel {
+            min-width: 250px;
+        }
+        .form-panel.compressed {
+            width: calc(100% - 60%);
+        }
+        .document-panel {
+            width: 100%;
+            transform: translateX(100%);
+        }
+        .document-panel.active {
+            transform: translateX(0);
+        }
+        .toggle-document-btn {
+            top: 70px;
+            right: 10px;
+        }
+    }
+    @media (max-width: 768px) {
+        .sidebar {
+            transform: translateX(-100%);
+        }
+        .main-content {
+            margin-left: 0;
+        }
+        :root {
+            --document-panel-width: 80%;
+        }
+        .form-panel {
+            min-width: 100%;
+        }
+        .form-panel.compressed {
+            width: calc(100% - 80%);
+            margin-right: var(--document-panel-width);
+        }
+    }
+    </style>
+</head>
+<body>
+    <!-- Боковое меню -->
+    <div class="sidebar">
+        <div class="p-3 text-center border-bottom border-secondary">
+            <h5 class="text-white mb-1">CRM ТТД</h5>
+            <small class="text-muted">Система сбыта</small>
+            <div class="mt-3">
+                <a href="/" class="btn-home">
+                    <i class="bi bi-house-door"></i>На главную
+                </a>
+            </div>
+        </div>
+        <div class="p-3">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link " href="/crm/">
+                        <i class="bi bi-speedometer2"></i>Панель управления
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link " href="/crm/leads/">
+                        <i class="bi bi-envelope me-2"></i>
+                        Заявки
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link " href="/crm/clients/">
+                        <i class="bi bi-people"></i>Клиенты
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link " href="/crm/contracts/">
+                        <i class="bi bi-file-earmark-text"></i>Договоры
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/crm/proposals/">
+                        <i class="bi bi-file-earmark-check"></i>КП
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link " href="/crm/tasks/">
+                        <i class="bi bi-check2-circle"></i>Задачи
+                    </a>
+                </li>
+                <li class="nav-item mt-4">
+                    <a class="nav-link text-danger" href="/crm/logout/">
+                        <i class="bi bi-box-arrow-right"></i>Выход
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="main-content">
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container-fluid">
+                <span class="navbar-brand">CRM ТТД «Татнефть» - Редактирование КП</span>
+                <div class="d-flex align-items-center">
+                    <a href="{% url 'proposal_detail' pk=proposal.pk %}" class="btn btn-sm btn-outline-light me-2">
+                        <i class="bi bi-arrow-left"></i> Назад к КП
+                    </a>
+                    <span class="text-white">
+                        <i class="bi bi-person-circle me-2"></i>
+                        {{ request.user.username }}
+                    </span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- КНОПКА ПЕРЕКЛЮЧЕНИЯ ДОКУМЕНТА -->
+        <button class="toggle-document-btn" id="toggle-document-btn" title="Показать/скрыть документ">
+            <i class="bi bi-file-earmark"></i>
+        </button>
+
+        <!-- ИНДИКАТОР РАЗМЕРА -->
+        <div class="resize-indicator" id="resize-indicator">40%</div>
+
+        <!-- РЕЗИНОВЫЙ КОНТЕЙНЕР -->
+        <div class="split-container">
+            <!-- ЛЕВАЯ ПАНЕЛЬ: ФОРМА КП -->
+            <div class="form-panel" id="form-panel">
+                <!-- Заголовок -->
+                <div class="form-section">
+                    <h1 class="h3 mb-4">
+                        <i class="bi bi-pencil text-primary me-2"></i>
+                        Редактирование КП №{{ proposal.number }}
+                    </h1>
+                    
+                    {% if messages %}
+                    <div class="mb-4">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    {% if proposal.lead %}
+                    <div class="alert alert-custom info mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-info-circle fs-4 me-3"></i>
+                            <div>
+                                <h5 class="mb-2">📄 Редактирование коммерческого предложения</h5>
+                                <p class="mb-1">
+                                    <i class="bi bi-person me-1"></i>{{ proposal.client.contact_person }}
+                                    <span class="mx-2">•</span>
+                                    <i class="bi bi-building me-1"></i>{{ proposal.client.name }}
+                                </p>
+                                <p class="mb-1">
+                                    <strong>Создано:</strong> {{ proposal.created_at|date:"d.m.Y H:i" }}
+                                    {% if proposal.sent_at %}<span class="ms-2"><strong>Отправлено:</strong> {{ proposal.sent_at|date:"d.m.Y H:i" }}</span>{% endif %}
+                                </p>
+                                <p class="mb-0">
+                                    <i class="bi bi-lightbulb me-1"></i>
+                                    <small>При открытии документа справа, форма автоматически "подтянется" для удобного одновременного просмотра</small>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Блок автоматического заполнения (если есть документы) -->
+                {% if client_documents %}
+                <div class="auto-fill-buttons">
+                    <h6>
+                        <i class="bi bi-magic me-2"></i>
+                        Автоматическое заполнение из документа
+                    </h6>
+                    <p class="text-muted mb-3">
+                        Откройте документ справа → форма автоматически "подтянется" → используйте кнопки:
+                    </p>
+                    <div>
+                        <button type="button" class="fill-btn" id="fill-items-btn">
+                            <i class="bi bi-list-check"></i>
+                            Обновить позиции
+                        </button>
+                        <button type="button" class="fill-btn" id="fill-all-btn">
+                            <i class="bi bi-card-checklist"></i>
+                            Обновить всё
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Форма редактирования КП -->
+                <form method="post" id="proposal-edit-form" class="form-section">
+                    {% csrf_token %}
+                    
+                    <!-- Основные поля КП -->
+                    <h3><i class="bi bi-card-heading me-2"></i>Основная информация</h3>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Клиент *</label>
+                            <div class="position-relative">
+                                <div class="input-group">
+                                    <input type="text" 
+                                           id="clientNameInput" 
+                                           class="form-control" 
+                                           placeholder="Начните вводить название..."
+                                           autocomplete="off"
+                                           value="{{ proposal.client.name }}"
+                                           readonly>
+                                    <input type="hidden" name="client_id" id="clientIdInput" value="{{ proposal.client.id }}">
+                                    <button type="button" 
+                                            class="btn btn-outline-secondary" 
+                                            onclick="openClientSearchModal()"
+                                            title="Изменить клиента">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                                <div id="clientSearchResults" class="search-results" style="display: none;"></div>
+                            </div>
+                            <small class="text-muted">Клиент не может быть изменен после создания КП</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Контактное лицо</label>
+                            <input type="text" name="contact_person" id="contactPersonInput" 
+                                   class="form-control" value="{{ proposal.client.contact_person }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Телефон *</label>
+                            <input type="text" name="phone" id="phoneInput" 
+                                   class="form-control" required 
+                                   value="{{ proposal.client.phone }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" id="emailInput" 
+                                   class="form-control" 
+                                   value="{{ proposal.client.email }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Тема КП *</label>
+                        <input type="text" name="subject" class="form-control" 
+                               required value="{{ proposal.subject }}">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Описание / Примечания</label>
+                        <textarea name="summary" class="form-control" rows="3">{{ proposal.summary }}</textarea>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Срок действия (дней) *</label>
+                            <input type="number" name="validity_days" class="form-control" 
+                                   value="{{ proposal.validity_days }}" min="1" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Срок поставки</label>
+                            <input type="text" name="delivery_time" class="form-control" 
+                                   value="{{ proposal.delivery_time }}">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Условия оплаты</label>
+                            <input type="text" name="payment_terms" class="form-control" 
+                                   value="{{ proposal.payment_terms }}">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Условия поставки</label>
+                            <input type="text" name="delivery_terms" class="form-control" 
+                                   value="{{ proposal.delivery_terms }}">
+                        </div>
+                    </div>
+                    
+                    <!-- Позиции продукции -->
+                    <div class="items-table-container">
+                        <h3><i class="bi bi-cart me-2"></i>Позиции КП</h3>
+                        
+                        <div class="table-responsive">
+                            <table class="table items-table">
+                                <thead>
+                                    <tr>
+                                        <th width="40%">Товар/Услуга</th>
+                                        <th width="10%">Кол-во</th>
+                                        <th width="10%">Ед.</th>
+                                        <th width="15%">Цена</th>
+                                        <th width="15%">% скидки</th>
+                                        <th width="10%">Сумма</th>
+                                        <th width="5%"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="items-table-body">
+    {% for item in proposal.items.all %}
+    <tr class="item-row">
+        <td>
+            <div class="position-relative">
+                <div class="input-group input-group-sm">
+                    <input type="text" 
+                           class="form-control product-autocomplete" 
+                           placeholder="Начните вводить название..."
+                           oninput="handleProductInput(this)"
+                           autocomplete="off"
+                           value="{{ item.product.name }}">
+                    <input type="hidden" class="product-id-hidden" name="item_{{ forloop.counter0 }}_product_id" value="{{ item.product.id }}">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="openProductSearchModal(this)">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-success btn-sm" onclick="openProductCreateModal(this)">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
+                </div>
+                <div class="product-search-results search-results" style="display: none;"></div>
+            </div>
+            <input type="text" class="form-control form-control-sm mt-1 product-name-display" 
+                   value="{{ item.product.name }}" readonly>
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm quantity" 
+                   name="item_{{ forloop.counter0 }}_quantity" 
+                   step="0.001" min="0.001" 
+                   value="{{ item.quantity }}" required
+                   oninput="calculateItemTotal(this.closest('.item-row')); updateTotal()">
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm unit" 
+                   name="item_{{ forloop.counter0 }}_unit" 
+                   value="{{ item.product.unit|default:'шт' }}" readonly>
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm price" 
+                   name="item_{{ forloop.counter0 }}_price" 
+                   step="0.01" min="0" 
+                   value="{{ item.unit_price }}"
+                   oninput="calculateItemTotal(this.closest('.item-row')); updateTotal()">
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm discount" 
+                   name="item_{{ forloop.counter0 }}_discount" 
+                   step="0.01" min="0" max="100" 
+                   value="{{ item.discount_percent|default:'0' }}"
+                   oninput="calculateItemTotal(this.closest('.item-row')); updateTotal()">
+        </td>
+        <td>
+            <span class="item-total">{{ item.total_price|floatformat:2 }}</span> ₽
+            <input type="hidden" class="item-total-hidden" 
+                   name="item_{{ forloop.counter0 }}_total" 
+                   value="{{ item.total_price }}">
+        </td>
+        <td>
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeItem(this)">
+                <i class="bi bi-trash"></i>
+            </button>
+        </td>
+    </tr>
+    {% empty %}
+    <!-- Если позиций нет, показываем одну пустую строку -->
+    <tr class="item-row">
+        <td>
+            <div class="position-relative">
+                <div class="input-group input-group-sm">
+                    <input type="text" 
+                           class="form-control product-autocomplete" 
+                           placeholder="Начните вводить название..."
+                           oninput="handleProductInput(this)"
+                           autocomplete="off">
+                    <input type="hidden" class="product-id-hidden" name="item_0_product_id">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="openProductSearchModal(this)">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-success btn-sm" onclick="openProductCreateModal(this)">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
+                </div>
+                <div class="product-search-results search-results" style="display: none;"></div>
+            </div>
+            <input type="text" class="form-control form-control-sm mt-1 product-name-display" readonly>
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm quantity" 
+                   name="item_0_quantity" step="0.001" min="0.001" value="1" required
+                   oninput="calculateItemTotal(this.closest('.item-row')); updateTotal()">
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm unit" 
+                   name="item_0_unit" value="шт" readonly>
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm price" 
+                   name="item_0_price" step="0.01" min="0" value="0"
+                   oninput="calculateItemTotal(this.closest('.item-row')); updateTotal()">
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm discount" 
+                   name="item_0_discount" step="0.01" min="0" max="100" value="0"
+                   oninput="calculateItemTotal(this.closest('.item-row')); updateTotal()">
+        </td>
+        <td>
+            <span class="item-total">0.00</span> ₽
+            <input type="hidden" class="item-total-hidden" name="item_0_total" value="0">
+        </td>
+        <td>
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeItem(this)">
+                <i class="bi bi-trash"></i>
+            </button>
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="5" class="text-end"><strong>Итого:</strong></td>
+                                        <td><strong id="total-amount">{{ proposal.total_amount|floatformat:2 }}</strong> ₽</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-3">
+                            <button type="button" class="btn btn-outline-primary" onclick="addItemRow()">
+                                <i class="bi bi-plus-circle me-1"></i>Добавить позицию
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Скрытое поле для хранения данных позиций -->
+                    <input type="hidden" name="product_items" id="productItemsHidden">
+                    
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'proposal_detail' pk=proposal.pk %}" 
+                           class="btn btn-outline-secondary">Отмена</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Сохранить изменения
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- ПРАВАЯ ПАНЕЛЬ: ПЛАВАЮЩЕЕ ОКНО ДОКУМЕНТА -->
+            <div class="document-panel" id="document-panel">
+                <!-- Ползунок для изменения размера -->
+                <div class="resize-handle" id="resize-handle"></div>
+                
+                <!-- Заголовок документа -->
+                <div class="document-header">
+                    <div class="document-title">
+                        <i class="bi bi-file-earmark" id="doc-header-icon"></i>
+                        <span id="document-title">Выберите документ</span>
+                    </div>
+                    <div class="document-controls">
+                        <button class="document-btn" id="prev-doc-btn" title="Предыдущий документ">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <button class="document-btn" id="next-doc-btn" title="Следующий документ">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                        <button class="document-btn" id="close-doc-btn" title="Закрыть документ">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Список документов (только для десктопа) -->
+                <div class="p-3 border-bottom" id="desktop-documents-list">
+                    <h6 class="mb-3">Документы от клиента:</h6>
+                    {% if client_documents %}
+                    {% for doc in client_documents %}
+                    <div class="document-card doc-selector"
+                         data-doc-url="{{ doc.url|default:doc.file.url|default:'' }}"
+                         data-doc-name="{{ doc.name }}"
+                         data-doc-type="{{ doc.type }}"
+                         data-doc-index="{{ forloop.counter0 }}">
+                        <div class="d-flex align-items-center">
+                            <div class="document-icon {{ doc.type }}">
+                                {% if doc.type == 'pdf' %}
+                                <i class="bi bi-file-earmark-pdf-fill"></i>
+                                {% elif doc.type == 'image' %}
+                                <i class="bi bi-file-earmark-image-fill"></i>
+                                {% elif doc.type == 'word' %}
+                                <i class="bi bi-file-earmark-word-fill"></i>
+                                {% elif doc.type == 'excel' %}
+                                <i class="bi bi-file-earmark-excel-fill"></i>
+                                {% else %}
+                                <i class="bi bi-file-earmark-text-fill"></i>
+                                {% endif %}
+                            </div>
+                            <div class="document-info">
+                                <div class="document-name" title="{{ doc.name }}">
+                                    {{ doc.name|truncatechars:25 }}
+                                </div>
+                                <div class="document-meta">
+                                    {{ doc.size|filesizeformat }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="text-center py-3">
+                        <p class="text-muted mb-0">Нет загруженных документов</p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Контейнер для документа -->
+                <div class="document-content" id="document-content">
+                    <!-- Документ будет загружаться здесь -->
+                    <div class="document-fallback" id="document-fallback">
+                        <div class="document-fallback-icon">
+                            <i class="bi bi-file-earmark"></i>
+                        </div>
+                        <h4 class="mb-3">Выберите документ из списка выше</h4>
+                        <p class="text-muted">При открытии документа форма КП автоматически "подтянется"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальные окна -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeAllModals()"></div>
+
+    <!-- Модальное окно: Поиск клиентов -->
+    <div class="modal-content" id="searchClientModal" style="display: none;">
+        <div class="modal-header">
+            <h5 class="modal-title">Поиск клиентов</h5>
+            <button type="button" onclick="closeModal('searchClientModal')" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="mb-3">
+                <input type="text" id="modalClientSearch" class="form-control" placeholder="Введите название, ИНН или контактное лицо..." oninput="searchClientsInModal()">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Компания</th>
+                            <th>Контакт</th>
+                            <th>Телефон</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalClientResults">
+                        <tr><td colspan="4" class="text-muted">Введите минимум 2 символа для поиска</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Создание клиента -->
+    <div class="modal-content" id="createClientModal" style="display: none;">
+        <div class="modal-header">
+            <h5 class="modal-title">Создать нового клиента</h5>
+            <button type="button" onclick="closeModal('createClientModal')" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">×</button>
+        </div>
+        <div class="modal-body">
+            <form id="quickCreateClientForm">
+                <div class="mb-3">
+                    <label class="form-label">Название компании *</label>
+                    <input type="text" class="form-control" id="newClientName" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Контактное лицо</label>
+                    <input type="text" class="form-control" id="newClientContact">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Телефон *</label>
+                    <input type="text" class="form-control" id="newClientPhone" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="newClientEmail">
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">ИНН</label>
+                        <input type="text" class="form-control" id="newClientInn">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">КПП</label>
+                        <input type="text" class="form-control" id="newClientKpp">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Юридический адрес</label>
+                    <textarea class="form-control" id="newClientLegalAddress" rows="2"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('createClientModal')">Отмена</button>
+            <button type="button" class="btn btn-primary" onclick="saveNewClient()">Создать</button>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Поиск товаров -->
+    <div class="modal-content" id="searchProductModal" style="display: none;">
+        <div class="modal-header">
+            <h5 class="modal-title">Поиск товаров</h5>
+            <button type="button" onclick="closeModal('searchProductModal')" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="mb-3">
+                <input type="text" id="modalProductSearch" class="form-control" placeholder="Введите название или код..." oninput="searchProductsInModal()">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Наименование</th>
+                            <th>Код</th>
+                            <th>Ед.изм.</th>
+                            <th>Цена</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalProductResults">
+                        <tr><td colspan="5" class="text-muted">Введите минимум 2 символа для поиска</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Создание товара -->
+    <div class="modal-content" id="createProductModal" style="display: none;">
+        <div class="modal-header">
+            <h5 class="modal-title">Создать новый товар</h5>
+            <button type="button" onclick="closeModal('createProductModal')" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">×</button>
+        </div>
+        <div class="modal-body">
+            <form id="createProductForm">
+                <div class="mb-3">
+                    <label class="form-label">Наименование *</label>
+                    <input type="text" class="form-control" id="productName" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Категория</label>
+                    <select class="form-select" id="productCategory">
+                        <option value="">Выберите категорию...</option>
+                        <option value="equipment">Оборудование</option>
+                        <option value="materials">Материалы</option>
+                        <option value="chemicals">Химические реагенты</option>
+                        <option value="safety">СИЗ и спецодежда</option>
+                        <option value="electrical">Электрооборудование</option>
+                        <option value="tools">Инструменты</option>
+                        <option value="other">Прочее</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Ед. изм.</label>
+                        <input type="text" class="form-control" id="productUnit" value="шт">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Цена</label>
+                        <input type="number" class="form-control" id="productPrice" step="0.01" min="0">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Описание</label>
+                    <textarea class="form-control" id="productDescription" rows="2"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('createProductModal')">Отмена</button>
+            <button type="button" class="btn btn-primary" onclick="saveNewProduct()">Создать</button>
+        </div>
+    </div>
+
+    <script>
+    // === ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ===
+    let currentProductRow = null;
+    let currentDocumentIndex = 0;
+    let isResizing = false;
+    let startX, startWidth;
+
+    // === ФУНКЦИИ РАЗДЕЛЕНИЯ ЭКРАНА ===
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleBtn = document.getElementById('toggle-document-btn');
+        const documentPanel = document.getElementById('document-panel');
+        const formPanel = document.getElementById('form-panel');
+        const resizeHandle = document.getElementById('resize-handle');
+        const resizeIndicator = document.getElementById('resize-indicator');
+        const closeDocBtn = document.getElementById('close-doc-btn');
+        const prevDocBtn = document.getElementById('prev-doc-btn');
+        const nextDocBtn = document.getElementById('next-doc-btn');
+        
+        // Переключение панели документа
+        toggleBtn.addEventListener('click', function() {
+            documentPanel.classList.toggle('active');
+            formPanel.classList.toggle('compressed');
+            toggleBtn.innerHTML = documentPanel.classList.contains('active') ? 
+                '<i class="bi bi-x"></i>' : '<i class="bi bi-file-earmark"></i>';
+        });
+        
+        // Закрытие документа
+        closeDocBtn.addEventListener('click', function() {
+            documentPanel.classList.remove('active');
+            formPanel.classList.remove('compressed');
+            toggleBtn.innerHTML = '<i class="bi bi-file-earmark"></i>';
+        });
+        
+        // Изменение размера панели
+        resizeHandle.addEventListener('mousedown', function(e) {
+            isResizing = true;
+            startX = e.clientX;
+            startWidth = parseInt(getComputedStyle(documentPanel).width);
+            document.body.style.cursor = 'col-resize';
+            resizeIndicator.classList.add('visible');
+            
+            document.addEventListener('mousemove', handleResize);
+            document.addEventListener('mouseup', stopResize);
+        });
+        
+        function handleResize(e) {
+            if (!isResizing) return;
+            
+            const dx = startX - e.clientX;
+            const newWidth = startWidth + dx;
+            const minWidth = 300;
+            const maxWidth = window.innerWidth - 400;
+            
+            if (newWidth >= minWidth && newWidth <= maxWidth) {
+                const percent = Math.round((newWidth / window.innerWidth) * 100);
+                documentPanel.style.width = `${newWidth}px`;
+                document.documentElement.style.setProperty('--document-panel-width', `${newWidth}px`);
+                resizeIndicator.textContent = `${percent}%`;
+            }
+        }
+        
+        function stopResize() {
+            isResizing = false;
+            document.body.style.cursor = '';
+            resizeIndicator.classList.remove('visible');
+            document.removeEventListener('mousemove', handleResize);
+            document.removeEventListener('mouseup', stopResize);
+        }
+        
+        // Навигация по документам
+        prevDocBtn.addEventListener('click', function() {
+            navigateDocument(-1);
+        });
+        
+        nextDocBtn.addEventListener('click', function() {
+            navigateDocument(1);
+        });
+        
+        // Выбор документа
+        document.querySelectorAll('.doc-selector').forEach(card => {
+            card.addEventListener('click', function() {
+                const docUrl = this.getAttribute('data-doc-url');
+                const docName = this.getAttribute('data-doc-name');
+                const docType = this.getAttribute('data-doc-type');
+                const docIndex = parseInt(this.getAttribute('data-doc-index'));
+                
+                currentDocumentIndex = docIndex;
+                loadDocument(docUrl, docName, docType);
+                
+                // Обновляем выбранный документ
+                document.querySelectorAll('.doc-selector').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                // Автоматически показываем панель документа
+                if (!documentPanel.classList.contains('active')) {
+                    documentPanel.classList.add('active');
+                    formPanel.classList.add('compressed');
+                    toggleBtn.innerHTML = '<i class="bi bi-x"></i>';
+                }
+            });
+        });
+        
+        // Инициализация расчетов
+        updateTotal();
+    });
+
+    function navigateDocument(direction) {
+        const docs = document.querySelectorAll('.doc-selector');
+        if (docs.length === 0) return;
+        
+        currentDocumentIndex = (currentDocumentIndex + direction + docs.length) % docs.length;
+        const doc = docs[currentDocumentIndex];
+        
+        const docUrl = doc.getAttribute('data-doc-url');
+        const docName = doc.getAttribute('data-doc-name');
+        const docType = doc.getAttribute('data-doc-type');
+        
+        loadDocument(docUrl, docName, docType);
+        
+        document.querySelectorAll('.doc-selector').forEach(c => c.classList.remove('selected'));
+        doc.classList.add('selected');
+    }
+
+    function loadDocument(url, name, type) {
+        const documentTitle = document.getElementById('document-title');
+        const documentContent = document.getElementById('document-content');
+        const docHeaderIcon = document.getElementById('doc-header-icon');
+        
+        documentTitle.textContent = name;
+        
+        // Обновляем иконку в заголовке
+        const iconClass = {
+            'pdf': 'bi-file-earmark-pdf-fill',
+            'image': 'bi-file-earmark-image-fill',
+            'word': 'bi-file-earmark-word-fill',
+            'excel': 'bi-file-earmark-excel-fill',
+            'other': 'bi-file-earmark-text-fill'
+        }[type] || 'bi-file-earmark';
+        
+        docHeaderIcon.className = `bi ${iconClass}`;
+        
+        if (type === 'pdf') {
+            documentContent.innerHTML = `
+                <iframe src="${url}" class="document-embed" 
+                        type="application/pdf" 
+                        title="${name}"></iframe>
+            `;
+        } else if (type === 'image') {
+            documentContent.innerHTML = `
+                <img src="${url}" alt="${name}" style="width:100%; height:100%; object-fit:contain;">
+            `;
+        } else {
+            documentContent.innerHTML = `
+                <div class="document-fallback">
+                    <div class="document-fallback-icon">
+                        <i class="bi ${iconClass}"></i>
+                    </div>
+                    <h4 class="mb-3">${name}</h4>
+                    <p class="text-muted">Этот тип файла нельзя просмотреть в браузере</p>
+                    <a href="${url}" class="btn btn-primary mt-2" download>
+                        <i class="bi bi-download me-1"></i>Скачать файл
+                    </a>
+                </div>
+            `;
+        }
+    }
+
+    // === ПОИСК КЛИЕНТОВ ===
+    function searchClients(query) {
+        if (query.length < 2) {
+            document.getElementById('clientSearchResults').style.display = 'none';
+            return;
+        }
+        
+        fetch('{% url "client_search_ajax" %}?q=' + encodeURIComponent(query))
+            .then(response => response.json())
+            .then(data => {
+                const resultsDiv = document.getElementById('clientSearchResults');
+                if (data.clients && data.clients.length > 0) {
+                    let html = '';
+                    data.clients.forEach(client => {
+                        html += `
+                        <a href="#" class="list-group-item list-group-item-action"
+                           onclick="selectClient('${client.id}', '${client.name}', '${client.contact_person}', '${client.phone}', '${client.email}', '${client.inn}', '${client.kpp}', '${client.legal_address}', '${client.actual_address || client.legal_address}'); return false;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>${client.name}</strong><br>
+                                    <small class="text-muted">${client.contact_person || 'Контакт не указан'}</small>
+                                </div>
+                                <div class="text-end">
+                                    <small class="text-muted">${client.phone || 'Телефон не указан'}</small>
+                                </div>
+                            </div>
+                        </a>
+                        `;
+                    });
+                    resultsDiv.innerHTML = html;
+                    resultsDiv.style.display = 'block';
+                } else {
+                    resultsDiv.innerHTML = '<div class="list-group-item text-muted">Клиенты не найдены</div>';
+                    resultsDiv.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка поиска клиентов:', error);
+                document.getElementById('clientSearchResults').innerHTML = '<div class="list-group-item text-danger">Ошибка при поиске</div>';
+                document.getElementById('clientSearchResults').style.display = 'block';
+            });
+    }
+
+    function selectClient(id, name, contact, phone, email, inn, kpp, legalAddress, actualAddress) {
+        document.getElementById('clientNameInput').value = name;
+        document.getElementById('contactPersonInput').value = contact;
+        document.getElementById('phoneInput').value = phone;
+        document.getElementById('emailInput').value = email;
+        document.getElementById('clientIdInput').value = id;
+        document.getElementById('clientSearchResults').style.display = 'none';
+    }
+
+    // === ПОИСК ТОВАРОВ ===
+    function handleProductInput(input) {
+        const query = input.value.trim();
+        const resultsDiv = input.parentElement.nextElementSibling;
+        
+        if (!resultsDiv || !resultsDiv.classList.contains('product-search-results')) return;
+        
+        if (query.length < 2) {
+            resultsDiv.style.display = 'none';
+            return;
+        }
+        
+        fetch('{% url "product_search_ajax" %}?q=' + encodeURIComponent(query))
+            .then(response => response.json())
+            .then(data => {
+                if (data.products && data.products.length > 0) {
+                    let html = '';
+                    data.products.forEach(product => {
+                        html += `
+                        <a href="#" class="list-group-item list-group-item-action"
+                           onclick="selectProductInline('${product.id}', '${product.name}', '${product.code}', '${product.unit}', '${product.price || 0}', this); return false;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>${product.name}</strong><br>
+                                    <small class="text-muted">Код: ${product.code}</small>
+                                </div>
+                                <div class="text-end">
+                                    <small class="text-muted">${product.price || '0'} ₽</small><br>
+                                    <small class="text-muted">${product.unit || 'шт'}</small>
+                                </div>
+                            </div>
+                        </a>
+                        `;
+                    });
+                    resultsDiv.innerHTML = html;
+                    resultsDiv.style.display = 'block';
+                } else {
+                    resultsDiv.innerHTML = '<div class="list-group-item text-muted">Товары не найдены</div>';
+                    resultsDiv.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                console.error('Ошибка поиска товара:', err);
+                resultsDiv.innerHTML = '<div class="list-group-item text-danger">Ошибка загрузки</div>';
+                resultsDiv.style.display = 'block';
+            });
+    }
+
+    function selectProductInline(id, name, code, unit, price, resultsLink) {
+    const row = resultsLink.closest('.item-row');
+    const productInput = row.querySelector('.product-autocomplete');
+    const productIdHidden = row.querySelector('.product-id-hidden');
+    const productNameDisplay = row.querySelector('.product-name-display');
+    const unitInput = row.querySelector('.unit');
+    const priceInput = row.querySelector('.price');
+    
+    if (productInput) {
+        productInput.value = name;
+        productIdHidden.value = id;
+        productNameDisplay.value = name;
+        unitInput.value = unit || 'шт';
+        priceInput.value = price || '0';
+    }
+    
+    const resultsDiv = resultsLink.closest('.product-search-results');
+    if (resultsDiv) {
+        resultsDiv.style.display = 'none';
+    }
+    
+    calculateItemTotal(row);
+    updateTotal();
+}
+
+    // === МОДАЛЬНЫЕ ОКНА ===
+    function openClientSearchModal() {
+        document.getElementById('modalOverlay').style.display = 'block';
+        document.getElementById('searchClientModal').style.display = 'block';
+        document.getElementById('modalClientSearch').focus();
+        document.getElementById('modalClientSearch').value = '';
+        searchClientsInModal();
+    }
+
+    function openClientCreateModal() {
+        document.getElementById('modalOverlay').style.display = 'block';
+        document.getElementById('createClientModal').style.display = 'block';
+        document.getElementById('newClientName').focus();
+    }
+
+    function openProductSearchModal(button) {
+        currentProductRow = button.closest('.item-row');
+        document.getElementById('modalOverlay').style.display = 'block';
+        document.getElementById('searchProductModal').style.display = 'block';
+        document.getElementById('modalProductSearch').focus();
+        document.getElementById('modalProductSearch').value = '';
+        searchProductsInModal();
+    }
+
+    function openProductCreateModal(button) {
+        currentProductRow = button.closest('.item-row');
+        document.getElementById('modalOverlay').style.display = 'block';
+        document.getElementById('createProductModal').style.display = 'block';
+        document.getElementById('productName').focus();
+    }
+
+    function closeModal(modalId) {
+        document.getElementById('modalOverlay').style.display = 'none';
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    function closeAllModals() {
+        document.getElementById('modalOverlay').style.display = 'none';
+        document.querySelectorAll('.modal-content').forEach(modal => {
+            modal.style.display = 'none';
+        });
+    }
+
+    // === ПОИСК В МОДАЛЬНЫХ ОКНАХ ===
+    function searchClientsInModal() {
+        const query = document.getElementById('modalClientSearch').value.trim();
+        if (query.length < 2) {
+            document.getElementById('modalClientResults').innerHTML = '<tr><td colspan="4" class="text-muted">Введите минимум 2 символа</td></tr>';
+            return;
+        }
+        
+        fetch('{% url "client_search_ajax" %}?q=' + encodeURIComponent(query))
+            .then(response => response.json())
+            .then(data => {
+                if (data.clients && data.clients.length > 0) {
+                    let html = '';
+                    data.clients.forEach(client => {
+                        html += `
+                        <tr>
+                            <td>${client.name}</td>
+                            <td>${client.contact_person || ''}</td>
+                            <td>${client.phone || ''}</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                    onclick="selectClientFromModal('${client.id}', '${client.name}', '${client.contact_person}', '${client.phone}', '${client.email}', '${client.inn}', '${client.kpp}', '${client.legal_address}', '${client.actual_address || client.legal_address}')">
+                                    Выбрать
+                                </button>
+                            </td>
+                        </tr>
+                        `;
+                    });
+                    document.getElementById('modalClientResults').innerHTML = html;
+                } else {
+                    document.getElementById('modalClientResults').innerHTML = '<tr><td colspan="4" class="text-muted">Клиенты не найдены</td></tr>';
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка поиска клиентов:', error);
+                document.getElementById('modalClientResults').innerHTML = '<tr><td colspan="4" class="text-muted">Ошибка при поиске</td></tr>';
+            });
+    }
+
+    function selectClientFromModal(id, name, contact, phone, email, inn, kpp, legalAddress, actualAddress) {
+        selectClient(id, name, contact, phone, email, inn, kpp, legalAddress, actualAddress);
+        closeModal('searchClientModal');
+    }
+
+    function searchProductsInModal() {
+        const query = document.getElementById('modalProductSearch').value.trim();
+        if (query.length < 2) {
+            document.getElementById('modalProductResults').innerHTML = '<tr><td colspan="5" class="text-muted">Введите минимум 2 символа</td></tr>';
+            return;
+        }
+        
+        fetch('{% url "product_search_ajax" %}?q=' + encodeURIComponent(query))
+            .then(response => response.json())
+            .then(data => {
+                if (data.products && data.products.length > 0) {
+                    let html = '';
+                    data.products.forEach(product => {
+                        html += `
+                        <tr>
+                            <td>${product.name}</td>
+                            <td>${product.code}</td>
+                            <td>${product.unit}</td>
+                            <td>${product.price || '—'}</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                    onclick="selectProductFromModal('${product.id}', '${product.name}', '${product.code}', '${product.unit}', '${product.price || 0}')">
+                                    Выбрать
+                                </button>
+                            </td>
+                        </tr>
+                        `;
+                    });
+                    document.getElementById('modalProductResults').innerHTML = html;
+                } else {
+                    document.getElementById('modalProductResults').innerHTML = '<tr><td colspan="5" class="text-muted">Товары не найдены</td></tr>';
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка поиска товаров:', error);
+                document.getElementById('modalProductResults').innerHTML = '<tr><td colspan="5" class="text-muted">Ошибка при поиске</td></tr>';
+            });
+    }
+
+    function selectProductFromModal(id, name, code, unit, price) {
+        if (currentProductRow) {
+            const productInput = currentProductRow.querySelector('.product-autocomplete');
+            const productIdHidden = currentProductRow.querySelector('.product-id-hidden');
+            const productNameDisplay = currentProductRow.querySelector('.product-name-display');
+            const unitInput = currentProductRow.querySelector('.unit');
+            const priceInput = currentProductRow.querySelector('.price');
+            
+            if (productInput) {
+                productInput.value = name;
+                productIdHidden.value = id;
+                productNameDisplay.value = name;
+                unitInput.value = unit || 'шт';
+                priceInput.value = price || '0';
+            }
+            
+            calculateItemTotal(currentProductRow);
+            updateTotal();
+        }
+        closeModal('searchProductModal');
+    }
+
+    // === СОЗДАНИЕ ТОВАРА ===
+    function saveNewProduct() {
+        const name = document.getElementById('productName').value.trim();
+        const category = document.getElementById('productCategory').value;
+        const unit = document.getElementById('productUnit').value.trim() || 'шт';
+        const price = document.getElementById('productPrice').value.trim() || '0';
+        const description = document.getElementById('productDescription').value.trim();
+        
+        if (!name) {
+            alert('⚠️ Заполните обязательное поле: Наименование');
+            return;
+        }
+        
+        const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
+        const button = document.querySelector('#createProductModal .btn-primary');
+        const originalText = button.innerHTML;
+        
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Создание...';
+        
+        fetch('{% url "add_product_ajax" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                name: name,
+                category: category,
+                unit: unit,
+                price: price,
+                description: description
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (currentProductRow) {
+                    const productInput = currentProductRow.querySelector('.product-autocomplete');
+                    const productIdHidden = currentProductRow.querySelector('.product-id-hidden');
+                    const productNameDisplay = currentProductRow.querySelector('.product-name-display');
+                    const unitInput = currentProductRow.querySelector('.unit');
+                    const priceInput = currentProductRow.querySelector('.price');
+                    
+                    if (productInput) {
+                        productInput.value = `${data.product.name} (${data.product.code})`;
+                        productIdHidden.value = data.product.id;
+                        productNameDisplay.value = data.product.name;
+                        unitInput.value = data.product.unit || 'шт';
+                        priceInput.value = data.product.price || '0';
+                    }
+                    
+                    calculateItemTotal(currentProductRow);
+                    updateTotal();
+                }
+                closeModal('createProductModal');
+                document.getElementById('createProductForm').reset();
+            } else {
+                alert('❌ Ошибка: ' + (data.message || 'Неизвестная ошибка'));
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка:', error);
+            alert('💥 Произошла ошибка:\n' + error.message);
+        })
+        .finally(() => {
+            button.disabled = false;
+            button.innerHTML = originalText;
+        });
+    }
+
+    // === СОЗДАНИЕ КЛИЕНТА ===
+    function saveNewClient() {
+        const name = document.getElementById('newClientName').value.trim();
+        const contact = document.getElementById('newClientContact').value.trim();
+        const phone = document.getElementById('newClientPhone').value.trim();
+        const email = document.getElementById('newClientEmail').value.trim();
+        const inn = document.getElementById('newClientInn').value.trim();
+        const kpp = document.getElementById('newClientKpp').value.trim();
+        const legalAddress = document.getElementById('newClientLegalAddress').value.trim();
+        
+        if (!name || !phone) {
+            alert('⚠️ Заполните обязательные поля: Название компании и Телефон');
+            return;
+        }
+        
+        const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
+        const button = document.querySelector('#createClientModal .btn-primary');
+        const originalText = button.innerHTML;
+        
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Создание...';
+        
+        fetch('{% url "client_create_ajax" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                name: name,
+                contact_person: contact,
+                phone: phone,
+                email: email,
+                inn: inn,
+                kpp: kpp,
+                legal_address: legalAddress
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('clientNameInput').value = data.client.name;
+                document.getElementById('contactPersonInput').value = data.client.contact_person;
+                document.getElementById('phoneInput').value = data.client.phone;
+                document.getElementById('emailInput').value = data.client.email;
+                document.getElementById('clientIdInput').value = data.client.id;
+                closeModal('createClientModal');
+                document.getElementById('quickCreateClientForm').reset();
+            } else {
+                alert('❌ Ошибка: ' + (data.message || 'Неизвестная ошибка'));
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка создания клиента:', error);
+            alert('💥 Произошла ошибка:\n' + error.message);
+        })
+        .finally(() => {
+            button.disabled = false;
+            button.innerHTML = originalText;
+        });
+    }
+
+    function addItemRow() {
+    const tbody = document.getElementById('items-table-body');
+    const rows = tbody.querySelectorAll('.item-row');
+    const newIndex = rows.length;
+    
+    const newRow = document.createElement('tr');
+    newRow.className = 'item-row fade-in';
+    newRow.innerHTML = `
+        <td>
+            <div class="position-relative">
+                <div class="input-group input-group-sm">
+                    <input type="text" 
+                           class="form-control product-autocomplete" 
+                           placeholder="Начните вводить название..."
+                           oninput="handleProductInput(this)"
+                           autocomplete="off">
+                    <input type="hidden" class="product-id-hidden" name="item_${newIndex}_product_id">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="openProductSearchModal(this)">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-success btn-sm" onclick="openProductCreateModal(this)">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
+                </div>
+                <div class="product-search-results search-results" style="display: none;"></div>
+            </div>
+            <input type="text" class="form-control form-control-sm mt-1 product-name-display" readonly>
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm quantity" 
+                   name="item_${newIndex}_quantity" step="0.001" min="0.001" value="1" required
+                   oninput="calculateItemTotal(this.closest('.item-row')); updateTotal()">
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm unit" 
+                   name="item_${newIndex}_unit" value="шт" readonly>
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm price" 
+                   name="item_${newIndex}_price" step="0.01" min="0" value="0"
+                   oninput="calculateItemTotal(this.closest('.item-row')); updateTotal()">
+        </td>
+        <td>
+            <input type="number" class="form-control form-control-sm discount" 
+                   name="item_${newIndex}_discount" step="0.01" min="0" max="100" value="0"
+                   oninput="calculateItemTotal(this.closest('.item-row')); updateTotal()">
+        </td>
+        <td>
+            <span class="item-total">0.00</span> ₽
+            <input type="hidden" class="item-total-hidden" name="item_${newIndex}_total" value="0">
+        </td>
+        <td>
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeItem(this)">
+                <i class="bi bi-trash"></i>
+            </button>
+        </td>
+    `;
+    
+    tbody.appendChild(newRow);
+}
+
+    function removeItem(button) {
+        const row = button.closest('.item-row');
+        const rows = document.querySelectorAll('.item-row');
+        
+        if (rows.length > 1) {
+            row.remove();
+            updateTotal();
+        } else {
+            alert('Должна остаться хотя бы одна позиция');
+        }
+    }
+
+    // === РАСЧЁТЫ ===
+    function calculateItemTotal(row) {
+        const quantity = parseFloat(row.querySelector('.quantity').value) || 0;
+        const price = parseFloat(row.querySelector('.price').value) || 0;
+        const discount = parseFloat(row.querySelector('.discount').value) || 0;
+        const total = quantity * price * (1 - discount / 100);
+        
+        const totalSpan = row.querySelector('.item-total');
+        totalSpan.textContent = total.toFixed(2);
+        totalSpan.className = `item-total ${total > 0 ? 'text-success' : 'text-danger'}`;
+    }
+
+    function updateTotal() {
+        let total = 0;
+        document.querySelectorAll('.item-row').forEach(row => {
+            const totalSpan = row.querySelector('.item-total');
+            const itemTotal = parseFloat(totalSpan.textContent) || 0;
+            total += itemTotal;
+        });
+        
+        document.getElementById('total-amount').textContent = total.toFixed(2);
+    }
+
+    // === ПОДГОТОВКА ДАННЫХ ПЕРЕД ОТПРАВКОЙ ===
+document.getElementById('proposal-edit-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Собираем данные позиций
+    const productItems = [];
+    let hasValidItems = false;
+    
+    document.querySelectorAll('.item-row').forEach(row => {
+        const productInput = row.querySelector('.product-autocomplete');
+        const productNameDisplay = row.querySelector('.product-name-display');
+        const productIdHidden = row.querySelector('.product-id-hidden');
+        const quantityInput = row.querySelector('.quantity');
+        const unitInput = row.querySelector('.unit');
+        const priceInput = row.querySelector('.price');
+        const discountInput = row.querySelector('.discount');
+        
+        // Получаем название товара - сначала из display поля, потом из autocomplete
+        const productName = productNameDisplay?.value?.trim() || productInput?.value?.trim();
+        const productId = productIdHidden?.value?.trim();
+        const quantity = quantityInput?.value?.trim();
+        const unit = unitInput?.value?.trim() || 'шт';
+        const price = priceInput?.value?.trim();
+        const discount = discountInput?.value?.trim() || '0';
+        
+        if (productName && quantity && price) {
+            productItems.push({
+                product_id: productId,
+                product_name: productName,
+                quantity: parseFloat(quantity) || 1,
+                unit: unit,
+                price: parseFloat(price) || 0,
+                discount: parseFloat(discount) || 0
+            });
+            hasValidItems = true;
+        }
+    });
+    
+    if (!hasValidItems) {
+        alert('⚠️ Добавьте хотя бы одну позицию продукции');
+        return;
+    }
+    
+    // Сохраняем данные в скрытое поле
+    document.getElementById('productItemsHidden').value = JSON.stringify(productItems);
+    
+    // Проверяем обязательные поля
+    if (!document.getElementById('clientNameInput').value || 
+        !document.getElementById('phoneInput').value ||
+        !document.querySelector('input[name="subject"]').value) {
+        alert('⚠️ Заполните обязательные поля: Клиент, Телефон и Тема КП');
+        return;
+    }
+    
+    // Отправляем форму
+    this.submit();
+});
+
+    // === ИНИЦИАЛИЗАЦИЯ ===
+    document.addEventListener('DOMContentLoaded', function() {
+        // Настройка поиска клиентов
+        document.getElementById('clientNameInput').addEventListener('input', function() {
+            searchClients(this.value.trim());
+        });
+        
+        // Закрытие выпадающих списков при клике вне их
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('#clientNameInput') && !e.target.closest('#clientSearchResults')) {
+                document.getElementById('clientSearchResults').style.display = 'none';
+            }
+            
+            document.querySelectorAll('.product-search-results').forEach(div => {
+                if (!e.target.closest('.product-autocomplete') && !e.target.closest('.product-search-results')) {
+                    div.style.display = 'none';
+                }
+            });
+        });
+        
+        // Расчет итоговой суммы при загрузке
+        document.querySelectorAll('.item-row').forEach(row => {
+            calculateItemTotal(row);
+        });
+        updateTotal();
+    });
+    </script>
+</body>
+</html>

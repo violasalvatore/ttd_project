@@ -1,0 +1,98 @@
+{% extends "public/base.html" %}
+
+{% block title %}Спасибо за заявку!{% endblock %}
+
+{% block content %}
+<!-- Герой-секция -->
+<section class="py-5" style="background: linear-gradient(135deg, var(--secondary-color) 0%, #00857A 100%);">
+    <div class="container py-4">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center text-white">
+                <h1 class="mb-3">Спасибо за вашу заявку!</h1>
+                <p class="lead mb-0">Мы свяжемся с вами в ближайшее время</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Основной контент -->
+<section class="py-5 bg-light">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-body p-5 text-center">
+                        <div class="feature-icon icon-success mb-4 mx-auto" 
+                             style="background-color: rgba(0, 167, 157, 0.1); color: var(--secondary-color);">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        
+                        <h2 class="mb-3">Заявка успешно отправлена</h2>
+                        <p class="text-muted mb-4">
+                            Наш менеджер свяжется с вами в течение 1 рабочего дня 
+                            для уточнения деталей и подготовки коммерческого предложения.
+                        </p>
+                        
+                        <div class="bg-light rounded-3 p-4 mb-4">
+                            <h5 class="mb-3">Что будет дальше?</h5>
+                            <div class="text-start">
+                                <div class="d-flex mb-3">
+                                    <div class="bg-primary text-white rounded-circle me-3" 
+                                         style="width: 30px; height: 30px; line-height: 30px; flex-shrink: 0;">
+                                        1
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Обработка заявки</h6>
+                                        <p class="small text-muted mb-0">Наш менеджер изучает вашу заявку</p>
+                                    </div>
+                                </div>
+                                <div class="d-flex mb-3">
+                                    <div class="bg-primary text-white rounded-circle me-3" 
+                                         style="width: 30px; height: 30px; line-height: 30px; flex-shrink: 0;">
+                                        2
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Связь с вами</h6>
+                                        <p class="small text-muted mb-0">Звонок для уточнения деталей</p>
+                                    </div>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="bg-primary text-white rounded-circle me-3" 
+                                         style="width: 30px; height: 30px; line-height: 30px; flex-shrink: 0;">
+                                        3
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">Коммерческое предложение</h6>
+                                        <p class="small text-muted mb-0">Подготовка и отправка КП</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-3">
+                            <a href="/" class="btn btn-primary">
+                                <i class="bi bi-house me-2"></i>Вернуться на главную
+                            </a>
+                            <a href="{% url 'become_client' %}" class="btn btn-outline-primary">
+                                <i class="bi bi-plus-circle me-2"></i>Оставить еще одну заявку
+                            </a>
+                        </div>
+                        
+                        <div class="mt-4 pt-4 border-top">
+                            <p class="text-muted small mb-2">Есть срочный вопрос?</p>
+                            <div class="d-flex flex-wrap justify-content-center gap-3">
+                                <a href="tel:+78433555555" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-telephone me-1"></i>+7 (843) 355-55-55
+                                </a>
+                                <a href="mailto:info@ttd.tatneft.ru" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-envelope me-1"></i>info@ttd.tatneft.ru
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

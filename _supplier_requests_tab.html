@@ -1,0 +1,83 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5>Запросы КП поставщикам</h5>
+    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createSupplierRequestModal">
+        <i class="bi bi-plus-circle"></i> Создать запрос
+    </button>
+</div>
+
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Поставщик</th>
+            <th>Дата создания</th>
+            <th>Статус</th>
+            <th>КП</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for req in lead.deal.supplier_requests.all %}
+        <tr>
+            <td>{{ req.supplier.name }}</td>
+            <td>{{ req.created_at|date:"d.m.Y" }}</td>
+            <td>
+                <span class="badge bg-{% if req.status == 'draft' %}secondary{% elif req.status == 'sent' %}info{% elif req.status == 'received' %}success{% elif req.status == 'accepted' %}primary{% else %}dark{% endif %}">
+                    {{ req.get_status_display }}
+                </span>
+            </td>
+            <td>
+                {% if req.received_file %}
+                    <a href="{{ req.received_file.url }}" target="_blank">Скачать</a>
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+            <td>
+                {% if req.status == 'draft' %}
+                    <a href="{% url 'supplier_request_send' req.id %}" class="btn btn-sm btn-outline-success" onclick="return confirm('Отправить запрос поставщику?')">Отправить</a>
+                {% elif req.status == 'received' %}
+                    <a href="{% url 'create_proposal_from_supplier' req.id %}" class="btn btn-sm btn-outline-primary">Сформировать КП</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" class="text-center text-muted">Нет запросов</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Модальное окно создания запроса -->
+<div class="modal fade" id="createSupplierRequestModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'create_supplier_request' lead.id %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title">Новый запрос КП поставщику</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="supplier_id" class="form-label">Поставщик</label>
+                        <select name="supplier_id" id="supplier_id" class="form-select" required>
+                            <option value="">Выберите поставщика...</option>
+                            {% for supplier in suppliers %}
+                                <option value="{{ supplier.id }}">{{ supplier.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Примечание (будет включено в письмо)</label>
+                        <textarea name="notes" id="notes" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать черновик</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

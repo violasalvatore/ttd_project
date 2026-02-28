@@ -1,0 +1,295 @@
+{% extends "public/base.html" %}
+
+{% block title %}Для поставщиков ТТД «Татнефть»{% endblock %}
+
+{% block content %}
+<!-- Герой-секция -->
+<section class="py-5" style="background: linear-gradient(135deg, var(--primary-dark) 0%, #002244 100%);">
+    <div class="container py-4">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mx-auto text-center text-white">
+                <h1 class="mb-3">Для поставщиков</h1>
+                <p class="lead mb-0">Станьте частью команды ТТД «Татнефть»</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Информация о закупках -->
+<section class="py-5">
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <span class="badge bg-primary bg-opacity-10 text-primary mb-3">Закупки</span>
+                <h2 class="section-title">Участие в закупках ТТД</h2>
+                <p class="mb-4">
+                    Торгово-технический дом «Татнефть» проводит регулярные закупки 
+                    оборудования, материалов и услуг для нужд Группы компаний «Татнефть».
+                </p>
+                
+                <div class="mb-4">
+                    <h5 class="mb-3"><i class="bi bi-check-circle text-primary me-2"></i>Что мы закупаем:</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="bi bi-arrow-right text-primary me-2"></i>Оборудование и техника</li>
+                                <li class="mb-2"><i class="bi bi-arrow-right text-primary me-2"></i>Трубная продукция</li>
+                                <li class="mb-2"><i class="bi bi-arrow-right text-primary me-2"></i>Химические реагенты</li>
+                                <li><i class="bi bi-arrow-right text-primary me-2"></i>СИЗ и спецодежда</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="bi bi-arrow-right text-primary me-2"></i>Строительные материалы</li>
+                                <li class="mb-2"><i class="bi bi-arrow-right text-primary me-2"></i>Инструменты</li>
+                                <li class="mb-2"><i class="bi bi-arrow-right text-primary me-2"></i>Лабораторное оборудование</li>
+                                <li><i class="bi bi-arrow-right text-primary me-2"></i>Металлопрокат</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="bg-primary text-white rounded-3 p-4 p-lg-5 shadow-lg">
+                    <h4 class="mb-3">Как стать поставщиком</h4>
+                    <div class="mb-4">
+                        <div class="d-flex align-items-start mb-3">
+                            <div class="bg-white text-primary rounded-circle p-2 me-3">
+                                <i class="bi bi-1-circle"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">Регистрация</h6>
+                                <p class="small mb-0 opacity-75">Заполните анкету поставщика</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-start mb-3">
+                            <div class="bg-white text-primary rounded-circle p-2 me-3">
+                                <i class="bi bi-2-circle"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">Верификация</h6>
+                                <p class="small mb-0 opacity-75">Проверка документов и компании</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-start mb-3">
+                            <div class="bg-white text-primary rounded-circle p-2 me-3">
+                                <i class="bi bi-3-circle"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">Участие в тендерах</h6>
+                                <p class="small mb-0 opacity-75">Доступ к закупочным процедурам</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-start">
+                            <div class="bg-white text-primary rounded-circle p-2 me-3">
+                                <i class="bi bi-4-circle"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">Заключение договоров</h6>
+                                <p class="small mb-0 opacity-75">Работа по долгосрочным контрактам</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Форма регистрации -->
+<section class="py-5 bg-light">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-5">
+                            <div class="feature-icon icon-accent mb-3 mx-auto">
+                                <i class="bi bi-person-plus"></i>
+                            </div>
+                            <h2>Регистрация поставщика</h2>
+                            <p class="text-muted">Заполните анкету для включения в базу поставщиков ТТД</p>
+                        </div>
+                        
+                        <form method="post">
+                            {% csrf_token %}
+                            
+                            <!-- Данные компании -->
+                            <div class="mb-4">
+                                <h5 class="mb-3"><i class="bi bi-building text-primary me-2"></i>Данные компании</h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Название компании *</label>
+                                        <input type="text" class="form-control" name="company_name" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">ИНН *</label>
+                                        <input type="text" class="form-control" name="inn" required pattern="\d{10}|\d{12}">
+                                        <div class="form-text">10 или 12 цифр</div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Юридический адрес *</label>
+                                    <input type="text" class="form-control" name="legal_address" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Категории продукции -->
+                            <div class="mb-4">
+                                <h5 class="mb-3"><i class="bi bi-tags text-primary me-2"></i>Категории продукции</h5>
+                                <p class="text-muted small mb-3">Выберите категории, по которым вы можете поставлять продукцию:</p>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" name="categories" value="tubes" id="cat1">
+                                            <label class="form-check-label" for="cat1">
+                                                Трубная продукция и фитинги
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" name="categories" value="valves" id="cat2">
+                                            <label class="form-check-label" for="cat2">
+                                                Запорная арматура
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" name="categories" value="pumps" id="cat3">
+                                            <label class="form-check-label" for="cat3">
+                                                Насосное оборудование
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" name="categories" value="chemicals" id="cat4">
+                                            <label class="form-check-label" for="cat4">
+                                                Химические реагенты
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" name="categories" value="electrical" id="cat5">
+                                            <label class="form-check-label" for="cat5">
+                                                Электрооборудование
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" name="categories" value="safety" id="cat6">
+                                            <label class="form-check-label" for="cat6">
+                                                СИЗ и спецодежда
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" name="categories" value="metal" id="cat7">
+                                            <label class="form-check-label" for="cat7">
+                                                Металлопрокат
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="categories" value="other" id="cat8">
+                                            <label class="form-check-label" for="cat8">
+                                                Другое
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Контактная информация -->
+                            <div class="mb-4">
+                                <h5 class="mb-3"><i class="bi bi-person-lines-fill text-primary me-2"></i>Контактная информация</h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Контактное лицо *</label>
+                                        <input type="text" class="form-control" name="contact_person" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Должность</label>
+                                        <input type="text" class="form-control" name="position">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Телефон *</label>
+                                        <input type="tel" class="form-control" name="phone" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Email *</label>
+                                        <input type="email" class="form-control" name="email" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Документы -->
+                            <div class="mb-4">
+                                <h5 class="mb-3"><i class="bi bi-files text-primary me-2"></i>Документы</h5>
+                                <div class="mb-3">
+                                    <label class="form-label">Каталог продукции (PDF)</label>
+                                    <input type="file" class="form-control" accept=".pdf">
+                                    <div class="form-text">Максимальный размер: 10MB</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Реквизиты компании (PDF)</label>
+                                    <input type="file" class="form-control" accept=".pdf">
+                                    <div class="form-text">Максимальный размер: 5MB</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Соглашения -->
+                            <div class="mb-4">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" name="agree_terms" id="agreeTerms" required>
+                                    <label class="form-check-label small" for="agreeTerms">
+                                        Я согласен на обработку персональных данных и подтверждаю достоверность указанной информации
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="receive_tenders" id="receiveTenders" checked>
+                                    <label class="form-check-label small" for="receiveTenders">
+                                        Я хочу получать уведомления о новых тендерах и закупках
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Кнопки -->
+                            <div class="d-grid gap-3 d-md-flex justify-content-md-between mt-5">
+                                <a href="/" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left me-2"></i>Вернуться на сайт
+                                </a>
+                                <button type="submit" class="btn btn-accent btn-lg px-5">
+                                    <i class="bi bi-send me-2"></i>Отправить заявку
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Контакты отдела закупок -->
+                <div class="mt-4">
+                    <div class="bg-white p-4 rounded-3 shadow-sm">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h5 class="mb-2">Отдел закупок ТТД «Татнефть»</h5>
+                                <p class="text-muted mb-0 small">
+                                    <i class="bi bi-telephone me-2"></i>+7 (843) 355-55-56
+                                    <span class="mx-2">•</span>
+                                    <i class="bi bi-envelope me-2"></i>purchase@ttd.tatneft.ru
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <a href="mailto:purchase@ttd.tatneft.ru" class="btn btn-outline-primary">
+                                    <i class="bi bi-envelope me-2"></i>Написать
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

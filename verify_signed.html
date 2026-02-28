@@ -1,0 +1,99 @@
+{% extends "crm/base.html" %}
+
+{% block title %}Проверка подписанного КП{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="bi bi-check-circle me-2"></i>Проверка подписанного КП</h4>
+                </div>
+                <div class="card-body">
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Проверьте, что документ подписан уполномоченным лицом и содержит печать организации.
+                    </div>
+                    
+                    <h5>Детали КП</h5>
+                    <table class="table table-bordered">
+                        <tr>
+                            <th width="30%">Номер КП</th>
+                            <td>{{ proposal.number }}</td>
+                        </tr>
+                        <tr>
+                            <th>Клиент</th>
+                            <td>{{ proposal.client.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Контактное лицо</th>
+                            <td>{{ proposal.client.contact_person }}</td>
+                        </tr>
+                        <tr>
+                            <th>Сумма</th>
+                            <td><strong>{{ proposal.total_amount|floatformat:2 }} ₽</strong></td>
+                        </tr>
+                        {% if proposal.signed_at %}
+                        <tr>
+                            <th>Дата подписания (из файла)</th>
+                            <td>{{ proposal.signed_at|date:"d.m.Y H:i" }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if proposal.signed_by %}
+                        <tr>
+                            <th>Подписант (из файла)</th>
+                            <td>{{ proposal.signed_by }}</td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Подписанное КП</label>
+                        <div class="border rounded p-3 bg-light">
+                            {% if signed_copy_url %}
+                                <iframe src="{{ signed_copy_url }}" width="100%" height="500px" style="border: none;"></iframe>
+                                <div class="mt-2">
+                                    <a href="{{ signed_copy_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-arrows-fullscreen"></i> Открыть в новой вкладке
+                                    </a>
+                                    <a href="{{ signed_copy_url }}" download class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-download"></i> Скачать
+                                    </a>
+                                </div>
+                            {% else %}
+                                <p class="text-muted">Файл не найден</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Подтверждая проверку, вы подтверждаете, что:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Документ подписан уполномоченным лицом клиента</li>
+                                <li>Подпись и печать соответствуют оригиналу</li>
+                                <li>Условия КП не изменены</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'proposal_detail' pk=proposal.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle me-1"></i> Подтвердить проверку
+                            </button>
+                        </div>
+                    </form>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
